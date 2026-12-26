@@ -33,6 +33,7 @@ const STAT_TABS = {
 function stats() {
   $('statbtn').setAttribute('aria-pressed', statsOpen);
   if (!statsSlide) $('stats').hidden = !statsOpen;
+  arrangeSide();
   if (!statsOpen) return;
   const html = statsHtml();
   if (html === lastStats) return;
@@ -40,6 +41,21 @@ function stats() {
   const scroll = $('srows')?.scrollTop || 0;
   $('stats').innerHTML = html;
   $('srows').scrollTop = scroll;
+}
+
+// Màn rộng: cột phải cao có hạn. Khi hệ và túi đồ chiếm nhiều chỗ, bảng thống kê và khung thông tin
+// không đứng chung được thì bảng thống kê được ưu tiên, còn khung thông tin chỉ hiện lúc đang xem một thứ cụ thể.
+const SIDE_NEED = { viewing: 252, idle: 360 }; // còn ngần này chiều cao thì hiện cả hai
+
+function arrangeSide() {
+  const side = $('side');
+  const room = side.clientHeight - $('mid').offsetHeight - $('bag').offsetHeight - 16;
+  const viewing = hover?.k || hover?.t || hover?.p || selected || selectedItem !== -1 || marketPick >= 0;
+  side.classList.toggle(
+    'tight',
+    innerWidth >= 1080 && !$('stats').hidden && room < SIDE_NEED[viewing ? 'viewing' : 'idle'],
+  );
+  side.classList.toggle('viewing', !!viewing);
 }
 
 // Trượt bảng vào từ mép phải màn hình, hoặc đi ra mép phải khi tắt. Bấm giữa chừng thì quay đầu.
@@ -65,6 +81,7 @@ function slideStats() {
     el.hidden = !statsOpen;
     statsSlide.cancel();
     statsSlide = null;
+    arrangeSide();
   };
 }
 

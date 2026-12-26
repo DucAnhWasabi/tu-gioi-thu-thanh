@@ -1604,11 +1604,53 @@ th img {
     font-size: 14px;
     line-height: 1.36;
   }
+  #side.tight:not(.viewing) #info,
+  #side.tight.viewing #stats {
+    display: none;
+  }
+  #side #stats {
+    flex: 0 1 auto;
+    min-height: 140px;
+    display: flex;
+    flex-direction: column;
+  }
+  #side #srows {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 236px;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 12px;
+    scrollbar-width: thin;
+  }
+  #side .sr {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  #side .sr b {
+    font-size: 19px;
+  }
   #traits {
     flex-basis: 100%;
   }
+  /* nhiều hệ cùng lúc: chỉ để hình và số, rê chuột xem tên */
+  #traits.many {
+    gap: 4px 3px;
+  }
+  #traits.many .act {
+    padding: 0 5px 0 3px;
+    gap: 3px;
+  }
+  #traits.many .act img {
+    width: 22px;
+  }
+  #traits.many .act span:not(.n) {
+    display: none;
+  }
   #side #bag {
     grid-template-columns: repeat(9, minmax(0, 1fr));
+    max-height: 92px; /* hai hàng, nhiều hơn thì cuộn */
+    overflow: hidden auto;
+    scrollbar-width: thin;
   }
   #side #bag img {
     width: 30px;

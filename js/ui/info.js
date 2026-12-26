@@ -2,6 +2,7 @@
 
 let lastInfo = '';
 function info() {
+  arrangeSide();
   const html = infoHtml();
   if (html === lastInfo) return;
   lastInfo = html;

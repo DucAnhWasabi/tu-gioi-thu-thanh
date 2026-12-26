@@ -81,7 +81,9 @@ function drawBag() {
   const slots = Array.from({ length: Math.max(8, game.bag.length) }, (_, i) => {
     const x = game.bag[i];
     if (!x) return '<span></span>';
-    return `<button data-i="${i}" class="${x.length > 1 ? 'full' : ''} ${mark(i)}" aria-label="${ITEMS[x].name}">${pic(ICOURL[x])}</button>`;
+    if (SLOT.includes(x) && game.bag.indexOf(x) < i) return ''; // vương miện giống nhau xếp chung một ô
+    const n = SLOT.includes(x) ? game.bag.filter(y => y === x).length : 1;
+    return `<button data-i="${i}" class="${x.length > 1 ? 'full' : ''} ${mark(i)}" aria-label="${ITEMS[x].name}${n > 1 ? `, có ${n} cái` : ''}">${pic(ICOURL[x])}${n > 1 ? `<em>${n}</em>` : ''}</button>`;
   });
   $('bag').innerHTML = tool + slots.join('');
 }
@@ -115,6 +117,7 @@ function drawTraits() {
       const next = steps.find(s => s > n[k]) || steps.at(-1);
       return `<button data-t="${k}" class="${lv[k] ? 'act' : ''}" style="--c:${color}" aria-label="${name} ${n[k]}" title="${name}">${img(ICOURL[k])}${lv[k] ? `<span>${name}</span>` : ''}<span class="n">${n[k]}<i>/${next}</i></span></button>`;
     });
+  $('traits').className = Object.values(lv).filter(Boolean).length > 6 ? 'many' : '';
   $('traits').innerHTML =
     badges.join('') ||
     '<span style="color:var(--dim)">Đặt 2 tướng khác nhau cùng hệ để kích hoạt cộng hưởng.</span>';
