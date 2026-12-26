@@ -9,6 +9,7 @@ const TURN = 6.283; // một vòng tròn
 const INK = '#1c1020'; // màu viền tối của mọi hình nhỏ
 const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
+let sharpness = 1; // canvas có bao nhiêu điểm ảnh thật cho một điểm ảnh bàn cờ, xem fit()
 let clock = 0; // giây, chạy theo tốc độ chơi
 let shake = 0;
 let marketTime = 0;
@@ -29,7 +30,7 @@ function render(dt) {
     scatterMotes();
   }
   clock += dt;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.setTransform(sharpness, 0, 0, sharpness, 0, 0);
   ctx.imageSmoothingEnabled = false;
   if (shake > 0) {
     shake -= dt;

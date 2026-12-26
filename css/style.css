@@ -1570,7 +1570,7 @@ th img {
 /* màn rộng: bản đồ và hàng chờ bên trái, thông tin bên phải, dưới cùng là cửa hàng và ba nút bấm */
 @media (min-width: 1080px) {
   #app {
-    max-width: 1280px;
+    max-width: var(--app, 1280px);
     grid-template-columns: minmax(0, 1fr) var(--side, 404px);
     gap: 8px 16px;
   }

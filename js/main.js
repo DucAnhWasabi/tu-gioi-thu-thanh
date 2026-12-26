@@ -122,7 +122,7 @@ function begin(save) {
 }
 
 // ---- bố cục
-// Phóng bàn cờ vừa khung hình; màn thường thì phóng theo số nguyên để điểm ảnh đều nhau
+// Phóng bàn cờ to hết mức mà cả trang vẫn vừa khung hình
 function fit() {
   const wide = innerWidth >= 1080;
   if (wide !== ($('stats').parentNode === $('side')))
@@ -130,15 +130,26 @@ function fit() {
   const gear = innerWidth >= 680 ? 74 : 0; // cột trang bị bên trái bản đồ, màn hẹp thì nằm dưới bản đồ
   const sidePadding = innerWidth <= 480 ? 32 : 24;
   const maxW = wide
-    ? Math.min(1280, innerWidth) - 414 - gear
+    ? Math.min(1600, innerWidth) - 414 - gear
     : Math.min(784, innerWidth) - sidePadding - 20 - gear;
-  const maxH = wide ? Math.max(336, innerHeight - 290) : Infinity;
-  const zoom = Math.min(maxW / BOARD_W, maxH / BOARD_H);
+  const maxH = wide ? Math.max(336, innerHeight - 286) : Infinity;
+  // Canvas vẽ sẵn ở số lần phóng nguyên rồi trình duyệt thu lại cho vừa khung, nên phóng lẻ mà điểm ảnh vẫn đều.
   const density = devicePixelRatio || 1;
-  const scale = density >= 2 ? zoom : Math.max(1, Math.floor(zoom * density)) / density;
+  const zoom = Math.max(1, Math.min(maxW / BOARD_W, maxH / BOARD_H) * density);
+  const whole = Math.floor(zoom);
+  const exact = zoom - whole < 0.1; // gần số nguyên thì lấy số nguyên cho nét
+  sharpness = exact ? whole : whole + 1;
+  if (board.width !== BOARD_W * sharpness) {
+    board.width = BOARD_W * sharpness;
+    board.height = BOARD_H * sharpness;
+  }
+  board.style.imageRendering = exact ? 'pixelated' : 'auto';
+  const scale = (exact ? whole : zoom) / density;
   board.style.width = BOARD_W * scale + 'px';
-  // cột phải rộng 404, bản đồ to quá thì nhường bớt
-  const room = Math.min(1280, innerWidth) - 60 - gear - BOARD_W * scale;
+  // cột phải rộng 404, bản đồ to thì cả khung nới theo, hết chỗ thì cột phải nhường bớt
+  const app = Math.min(innerWidth, Math.max(1280, Math.ceil(BOARD_W * scale) + 464 + gear));
+  document.documentElement.style.setProperty('--app', app + 'px');
+  const room = app - 60 - gear - BOARD_W * scale;
   document.documentElement.style.setProperty('--side', Math.min(404, Math.floor(room)) + 'px');
   board.style.height = BOARD_H * scale + 'px';
   if (playing) return;
