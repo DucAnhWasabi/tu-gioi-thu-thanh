@@ -12,7 +12,7 @@ Game pixel chạy trên trình duyệt, lai giữa auto battler và thủ thành
 
 ## Từ hình đến code
 
-Mỗi nhân vật là một tệp ảnh PNG có tên trùng với id trong dữ liệu. Thêm một tướng là thêm một ảnh, một mục dữ liệu và một đoạn kỹ năng.
+Mỗi nhân vật là một tệp ảnh PNG có tên trùng với id trong dữ liệu. Thêm một tướng là thêm một ảnh, một mục dữ liệu và một hàm kỹ năng.
 
 ![Bốn kỹ năng trong game](docs/skills.gif)
 
@@ -21,17 +21,18 @@ Ví dụ với Thánh Gióng, id `giong`:
 | Bước | Ở đâu | Nội dung |
 | --- | --- | --- |
 | 1. Hình | [`assets/heroes/giong.png`](assets/heroes/giong.png) | <img src="docs/giong-x6.png" width="144" alt="Thánh Gióng"> |
-| 2. Chỉ số | [`js/data.js`](js/data.js) | `giong: { name: 'Thánh Gióng', cost: 5, dmg: 125, cd: 1.05, range: 1.9, mana: 5, … }` |
-| 3. Kỹ năng | [`js/sim.js`](js/sim.js), hàm `cast()` | Tìm quái trong tầm, gây 260% sát thương phép và phát sự kiện `fire` |
-| 4. Hiệu ứng | [`js/ui.js`](js/ui.js), hàm `events()` | Nhận sự kiện `fire`, bắn ra vòng lửa trên Canvas |
+| 2. Chỉ số | [`js/data/heroes.js`](js/data/heroes.js) | `giong: { name: 'Thánh Gióng', cost: 5, dmg: 125, cd: 1.05, range: 1.9, mana: 5, … }` |
+| 3. Kỹ năng | [`js/sim/skills.js`](js/sim/skills.js), hàm `giong()` | Đánh mọi quái trong tầm, gây 260% sát thương phép và phát sự kiện `fire` |
+| 4. Hiệu ứng | [`js/ui/effects.js`](js/ui/effects.js), hàm `fire()` | Nhận sự kiện `fire`, bắn ra vòng lửa trên Canvas |
 
-Bước 3 trong code:
+Bước 3 trong code, `area(r, 2.6)` nghĩa là đánh mọi quái trong bán kính `r` với 260% sát thương:
 
 ```js
-if (u.k === 'giong') {
-  fx({ t: 'fire', r: s.range + .5 });
-  for (const g of this.near(x, y, s.range + .5)) this.hurt(g, d*2.6, 'magic', u, 1);
-}
+// Thánh Gióng: Đòn thường lan nhẹ. Phun lửa gây 260% phép lên mọi quái quanh mình
+giong({ stats, fx, area }) {
+  fx({ t: 'fire', r: stats.range + 0.5 });
+  area(stats.range + 0.5, 2.6);
+},
 ```
 
 **[Xem bảng tra cứu cả 40 tướng và 22 quái](docs/nhan-vat.md)**: mỗi dòng có hình, chỉ số và link tới đúng dòng code của kỹ năng.
@@ -65,19 +66,22 @@ if (u.k === 'giong') {
 ## Kỹ thuật
 
 - HTML, CSS và JavaScript thuần, vẽ bàn cờ bằng Canvas 2D, không dùng thư viện.
-- Luật chơi (`js/sim.js`) tách khỏi phần hiển thị (`js/ui.js`) và chỉ báo ra sự kiện, nên chạy được trong Node.js mà không cần trình duyệt.
-- Nhờ vậy có bot tự chơi nhiều ván liền để đo độ khó.
+- Luật chơi (`js/sim/`) tách khỏi phần hiển thị (`js/ui/`) và chỉ báo ra sự kiện, nên chạy được trong Node.js mà không cần trình duyệt.
+- Mỗi kỹ năng là một hàm riêng có tên trùng id tướng. Luật chơi chia thành bốn lớp nối nhau: `World` (bản đồ, vòng), `Team` (đội hình), `Battle` (trận đánh), `Game` (cả ván).
+- Trận đấu chạy theo bước cố định 1/60 giây, nên kết quả không phụ thuộc máy nhanh hay chậm.
+- Nhờ luật tách riêng nên có bot tự chơi nhiều ván liền để đo độ khó.
 - Tướng, quái và thành là tệp PNG. Bản đồ, biểu tượng và khung giao diện được vẽ bằng code lúc chạy, đổi màu theo bối cảnh.
 - Công cụ `tools/build-docs.js` báo lỗi khi có tướng, quái thiếu hình hoặc hình thừa.
 
 | Đường dẫn | Nội dung |
 | --- | --- |
 | `assets/` | Ảnh tướng, quái, thành |
-| `js/data.js` | Tướng, quái, hệ, trang bị, lõi, kỳ ngộ, các vòng và độ khó |
-| `js/sim.js` | Luật chơi, không phụ thuộc giao diện |
-| `js/sprites.js` | Nạp ảnh nhân vật, tạo bản lật và bản nháy trắng |
-| `js/pixel.js`, `js/art.js` | Bộ cọ pixel, bản đồ, biểu tượng, khung giao diện |
-| `js/ui.js` | Hiển thị, điều khiển, hiệu ứng, âm thanh, lưu ván |
+| `js/data/` | Số liệu: tướng, quái, hệ, trang bị, lõi, kỳ ngộ, các vòng và độ khó |
+| `js/sim/` | Luật chơi, không phụ thuộc giao diện; kỹ năng nằm ở `skills.js` |
+| `js/art/` | Nạp ảnh nhân vật, bộ cọ pixel, bản đồ, biểu tượng, khung giao diện |
+| `js/ui/` | Bảng điều khiển, vẽ bàn cờ, hiệu ứng, âm thanh, thao tác người chơi, lưu ván |
+| `js/main.js` | Khởi động, màn hình chính và vòng lặp game |
+| `css/style.css` | Bố cục và kiểu dáng |
 | `tools/` | Bản vẽ gốc của nhân vật, xuất PNG và tạo bảng tra cứu |
 | `test/` | Bot chơi thử để cân bằng |
 
