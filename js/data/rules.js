@@ -2,9 +2,9 @@
 
 // Mức khó: hp là hệ số máu, atk là sức đánh của quái, elite là cứ mấy quái có một con tinh nhuệ.
 const MODES = {
-  thuong: { name: 'Thường', hp: 1.27, atk: 1.3, elite: 7 },
-  kho: { name: 'Khó', hp: 1.63, atk: 1.6, elite: 5 },
-  acmong: { name: 'Ác mộng', hp: 2.08, atk: 2, elite: 4 },
+  thuong: { name: 'Thường', hp: 1.4, atk: 1.42, elite: 7 },
+  kho: { name: 'Khó', hp: 1.55, atk: 1.52, elite: 5 },
+  acmong: { name: 'Ác mộng', hp: 1.95, atk: 1.85, elite: 4 },
 };
 
 const RULES = {
@@ -23,6 +23,9 @@ const RULES = {
   block: [0, 0, 1, 2],
   xpNeed: { 2: 2, 3: 6, 4: 10, 5: 20, 6: 34, 7: 48, 8: 66, 9: 80 },
   maxLvl: 10,
+  pool: [0, 18, 16, 14, 12, 10], // bể tướng: số bản của mỗi tướng theo giá 1 đến 5 vàng
+  farm: { hp: 0.72, spd: 0.8 }, // quái ở vòng thưởng: hệ số máu và tốc độ
+  lootTime: 15, // hết quái ở vòng thưởng, chờ ngần này giây rồi tự nhặt các quả cầu còn lại
 };
 
 // Bảng tỉ lệ ra tướng 1 đến 5 vàng theo cấp. Hàng 9 cộng được 95, hàng 10 được 84, nên dùng làm trọng số rồi chia cho tổng hàng.

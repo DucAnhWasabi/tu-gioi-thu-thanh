@@ -32,7 +32,7 @@ const STAT_TABS = {
 
 function stats() {
   $('statbtn').setAttribute('aria-pressed', statsOpen);
-  $('stats').hidden = !statsOpen;
+  if (!statsSlide) $('stats').hidden = !statsOpen;
   if (!statsOpen) return;
   const html = statsHtml();
   if (html === lastStats) return;
@@ -40,6 +40,32 @@ function stats() {
   const scroll = $('srows')?.scrollTop || 0;
   $('stats').innerHTML = html;
   $('srows').scrollTop = scroll;
+}
+
+// Trượt bảng vào từ mép phải màn hình, hoặc đi ra mép phải khi tắt. Bấm giữa chừng thì quay đầu.
+let statsSlide = null;
+
+function slideStats() {
+  const el = $('stats');
+  if (statsSlide) return statsSlide.reverse();
+  if (calm.matches) return;
+  el.hidden = false;
+  const { left, height } = el.getBoundingClientRect();
+  const away = {
+    transform: `translateX(${Math.ceil(innerWidth - left)}px)`,
+    marginBottom: `${-Math.round(height) - 8}px`, // nhường chỗ dần cho các khung bên dưới
+  };
+  statsSlide = el.animate([away, { transform: 'none', marginBottom: '0px' }], {
+    duration: 650,
+    easing: 'cubic-bezier(0.4, 0.1, 0.2, 1)',
+    fill: 'both',
+    direction: statsOpen ? 'normal' : 'reverse',
+  });
+  statsSlide.onfinish = () => {
+    el.hidden = !statsOpen;
+    statsSlide.cancel();
+    statsSlide = null;
+  };
 }
 
 function statsHtml() {

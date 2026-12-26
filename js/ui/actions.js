@@ -55,6 +55,7 @@ function go() {
     return offer();
   }
   if (game.phase === 'market') return takeMarketPick();
+  if (game.looting) return game.collectAll();
   if (game.phase !== 'prep') return;
   const n = game.field.length;
   if (!n) return refuse('Hãy đặt ít nhất một tướng lên bàn');
@@ -156,10 +157,10 @@ function drawSound() {
 
 function toggleStats() {
   statsOpen = !statsOpen;
-  lastStats = '';
   memory.set('stat', statsOpen ? '1' : '0');
+  if (statsOpen) stats();
+  slideStats();
   stats();
-  fit();
 }
 
 function nextSpeed() {

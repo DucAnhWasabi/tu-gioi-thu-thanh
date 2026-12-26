@@ -9,6 +9,7 @@ function draw() {
   hudNums();
   drawBench();
   drawBag();
+  drawGear();
   drawPerks();
   drawTraits();
   drawShop();
@@ -162,6 +163,7 @@ function nextAction() {
     if (marketPick < 0) return ['Đi chợ', 'Chọn 1 tướng', false];
     return ['Nhận tướng', HEROES[game.market[marketPick].k].name, true];
   }
+  if (game.looting && game.orbs.length) return ['Nhặt hết', `Còn ${game.orbs.length} quả cầu`, true];
   if (fighting) return ['Đang đánh', '', false];
   return [`Đánh ${game.def.r}`, `Trên bàn ${game.field.length}/${game.cap} tướng`, true];
 }

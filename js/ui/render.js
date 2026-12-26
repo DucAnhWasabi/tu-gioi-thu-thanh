@@ -47,6 +47,7 @@ function render(dt) {
   drawEntities();
   if (!calm.matches) drawMotes(dt);
   for (const shot of game.shots) drawShot(shot);
+  for (const orb of game.orbs) drawOrb(orb);
   drawBeams(dt);
   drawParticles(dt);
 }

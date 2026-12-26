@@ -17,6 +17,8 @@ class Battle extends Team {
     this.dealt = {};
     this.log = {};
     this.logOf = this.def.r;
+    this.orbs = [];
+    this.looting = 0;
     this.got = [];
     this.queue = this.buildQueue();
     const levels = this.traits().lv;
@@ -60,10 +62,12 @@ class Battle extends Team {
 
   spawn(k, lane = 0, d = 0, elite = 0) {
     let e = FOES[k];
+    const farm = this.def.t === 'farm' ? RULES.farm : null;
+    if (farm) e = { ...e, spd: e.spd * farm.spd };
     for (const q of this.def.mut || []) e = { ...e, ...MUTS[q].f(e) };
     const mode = MODES[this.mode];
     const might = this.def.m || 1;
-    const hp = e.hp * might * mode.hp * (elite ? ELITE.hp : 1);
+    const hp = e.hp * might * mode.hp * (elite ? ELITE.hp : 1) * (farm ? farm.hp : 1);
     const f = {
       k,
       e,
@@ -360,6 +364,8 @@ class Battle extends Team {
   // ---- một nhịp của trận
   step(dt) {
     if (this.phase !== 'fight') return;
+    for (const orb of this.orbs) orb.age += dt;
+    if (this.looting) return this.waitLoot(dt);
     this.time += dt;
     if (this.endless && this.time >= RAGE_AT && this.time - dt < RAGE_AT) this.fx.push({ t: 'rage' });
     this.T = this.traits().lv;
@@ -375,7 +381,24 @@ class Battle extends Team {
     this.shots = this.shots.filter(p => !p.done);
     this.foes = this.foes.filter(f => !f.dead);
     if (this.hp <= 0) this.phase = 'lost';
-    else if (!this.queue.length && !this.foes.length) this.endWave();
+    else if (!this.queue.length && !this.foes.length) {
+      if (!this.orbs.length) return this.endWave();
+      // còn quả cầu trên đất: chờ người chơi nhặt xong mới hết vòng
+      this.looting = RULES.lootTime;
+      this.shots = [];
+      this.fx.push({ t: 'looting' });
+    }
+  }
+
+  waitLoot(dt) {
+    this.looting -= dt;
+    if (this.orbs.length && this.looting > 0) return;
+    if (this.orbs.length) this.collectAll();
+    this.looting = Math.min(this.looting, 0.7); // nghỉ một nhịp để thấy món vừa nhặt
+    if (this.looting <= 0) {
+      this.looting = 0;
+      this.endWave();
+    }
   }
 
   // Hệ Thủy dâng sóng mỗi 5 giây; Thần Ra thiêu quái quanh mình mỗi giây.

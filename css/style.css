@@ -19,6 +19,7 @@
 html,
 body {
   height: 100%;
+  overflow-x: clip; /* cả hai, để bảng thống kê trượt ngoài mép không làm trang rộng ra */
 }
 body {
   margin: 0;
@@ -28,7 +29,6 @@ body {
     15px/1.4 'Be Vietnam Pro',
     system-ui,
     sans-serif;
-  overflow-x: clip;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -267,6 +267,84 @@ h3,
   justify-self: center;
   border: 10px solid;
   border-image: var(--frame) 6 fill/12px;
+}
+/* tướng đang mang trang bị: cột bên trái bản đồ, màn hẹp thì thành hàng dưới bản đồ */
+#mapbox {
+  display: grid;
+  grid-template-columns: 66px auto;
+  justify-content: center;
+  gap: 8px;
+}
+#gear {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 0;
+  min-height: 100%;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+#gear button {
+  flex: none;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 2px 2px 3px;
+  background: var(--deep);
+  box-shadow: inset 0 0 0 2px var(--line);
+}
+#gear .sel {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#gear .wait > img {
+  opacity: 0.55;
+}
+#gear button > img {
+  width: 36px;
+}
+#gear .stars {
+  bottom: 20px;
+  font-size: 15px;
+}
+#gear i {
+  display: flex;
+  justify-content: center;
+  height: 20px;
+  margin-top: 2px;
+}
+#gear i img {
+  width: 20px;
+}
+@media (max-width: 679px) {
+  #mapbox {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #gear {
+    order: 1;
+    flex-direction: row;
+    height: auto;
+    min-height: 0;
+    overflow: auto hidden;
+  }
+  #gear:empty {
+    display: none;
+  }
+  #gear button {
+    grid-template-columns: 32px auto;
+    align-items: center;
+    padding: 1px 6px 1px 2px;
+  }
+  #gear button > img {
+    width: 32px;
+  }
+  #gear .stars {
+    right: auto;
+    width: 34px;
+    bottom: -1px;
+  }
+  #gear i {
+    margin: 0;
+  }
 }
 #board {
   touch-action: none;
@@ -1305,7 +1383,7 @@ th img {
     grid-template-columns: minmax(0, 1fr) 148px;
   }
   #app > *,
-  #stage,
+  #mapbox,
   #stats,
   #bench,
   #bag,
@@ -1493,7 +1571,7 @@ th img {
 @media (min-width: 1080px) {
   #app {
     max-width: 1280px;
-    grid-template-columns: minmax(0, 1fr) 404px;
+    grid-template-columns: minmax(0, 1fr) var(--side, 404px);
     gap: 8px 16px;
   }
   #hud {

@@ -32,16 +32,45 @@ class Team extends World {
   }
 
   // ---- cửa hàng
-  // Bày 5 tướng mới, giá theo tỉ lệ của cấp hiện tại
+  // Bày 5 tướng mới, giá theo tỉ lệ của cấp hiện tại. Năm tướng cũ quay về bể trước khi bốc.
   roll() {
     const odds = ODDS[this.lvl];
     const sum = odds.reduce((a, b) => a + b);
-    this.shop = Array.from({ length: 5 }, () => {
+    this.shop = [];
+    for (let i = 0; i < 5; i++) {
       let r = Math.random() * sum;
       let cost = 1;
       for (; cost < 5 && r >= odds[cost - 1]; cost++) r -= odds[cost - 1];
-      return randomOf(Object.keys(HEROES).filter(k => HEROES[k].cost === cost));
-    });
+      this.shop.push(this.fromPool(cost));
+    }
+  }
+
+  // ---- bể tướng: mỗi tướng chỉ có một số bản, xem RULES.pool
+  poolSize(k) {
+    return RULES.pool[HEROES[k].cost];
+  }
+
+  // Số bản còn trong bể: trừ những bản trong đội, đang bày bán, ở phiên chợ và trong quả cầu chưa nhặt
+  left(k) {
+    const owned = this.units.reduce((sum, u) => sum + (u.k === k ? 3 ** (u.star - 1) : 0), 0);
+    const shown = [...this.shop, ...(this.market || []).map(m => m.k), ...this.orbs.map(o => o.hero)];
+    return Math.max(0, this.poolSize(k) - owned - shown.filter(x => x === k).length);
+  }
+
+  maxed(k) {
+    return this.units.some(u => u.k === k && u.star > 2);
+  }
+
+  // Còn ra được không: hết bản trong bể hoặc đã có tướng này 3 sao thì không
+  canAppear(k) {
+    return !this.maxed(k) && this.left(k) > 0;
+  }
+
+  // Bốc một tướng theo giá, tướng còn nhiều bản thì dễ ra hơn
+  fromPool(cost) {
+    const all = Object.keys(HEROES).filter(k => this.canAppear(k));
+    const same = all.filter(k => HEROES[k].cost === cost);
+    return randomOf((same.length ? same : all).flatMap(k => Array(this.left(k)).fill(k)));
   }
 
   // Lượt miễn phí dùng trước, rồi tới vận may của lõi, cuối cùng mới trả vàng

@@ -54,13 +54,20 @@ function heroHtml(k, u) {
   const burn = k === 'rongcon' ? `. Đòn đánh đốt thêm sát thương ${damageLabel('true')}` : '';
   return [
     `<div class="top"><div><h3>${h.name} ${stars(u ? u.star : 1)}</h3><p>${traits}${solo}</p></div>${u ? heroButtons(u) : ''}</div>`,
+    u ? '' : `<p>${poolText(k)}</p>`,
     u?.it.length ? `<p class="gear">${u.it.map(gearHtml).join('')}</p>` : '',
     recommendHtml(k, u),
     `<p>Đòn đánh ${damageLabel(h.type, formatNumber(s.dmg))} · ${comma((1 / s.cd).toFixed(1))} đòn/giây · ${body}</p>`,
     `<p>${power}${burn}.</p>`,
     `<p><span style="color:var(--gold)">${skill.up ? '★ Lõi tướng · ' : ''}${skill.skill}:</span> ${skill.desc}</p>`,
     u ? aimHtml(u) : '',
+    u ? `<p>${poolText(k)}</p>` : '',
   ].join('');
+}
+
+function poolText(k) {
+  if (game.maxed(k)) return 'Đã có 3 sao nên không ra thêm trong ván này.';
+  return `Trong bể còn ${game.left(k)}/${game.poolSize(k)} bản.`;
 }
 
 const gearHtml = x => `<span>${img(ICOURL[x])}${ITEMS[x].name}</span>`;
@@ -158,6 +165,8 @@ function marketHtml() {
 }
 
 function fightHtml() {
+  if (game.looting)
+    return '<h3>Hết quái</h3><p>Rê chuột hoặc chạm vào quả cầu để nhặt. Quả vàng là tiền, quả xanh là tướng, quả tím là trang bị.</p>';
   const left = [...game.queue, ...game.foes];
   const count = {};
   for (const f of left) count[f.k] = (count[f.k] || 0) + 1;
@@ -180,7 +189,8 @@ function roundTip() {
   const foes = g.map(([names]) => FOES[game.foe(names)]).filter(f => f.note);
   const notes = [...new Set(foes.map(f => `${f.name} ${f.note}`))];
   if (notes.length) return notes.join('. ') + '.';
-  if (t === 'farm' && game.wave) return `${l} quái mang túi sáng, hạ được thì nhặt tài nguyên.`;
+  if (t === 'farm' && game.wave)
+    return `${l} quái mang túi sáng, hạ được thì rơi quả cầu. Rê chuột tới để nhặt.`;
   if (game.units.length) return 'Kéo tướng lên bàn, hoặc chạm tướng rồi chạm ô trống.';
   return 'Bấm vào tướng trong cửa hàng để mua, rồi kéo lên bàn.';
 }

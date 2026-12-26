@@ -45,6 +45,8 @@ class Game extends Battle {
     this.shots = [];
     this.queue = [];
     this.fx = [];
+    this.orbs = []; // quả cầu chưa nhặt ở vòng thưởng
+    this.looting = 0; // số giây còn chờ nhặt quả cầu, 0 là không chờ
     this.time = 0;
     if (!save) this.roll();
     for (const u of this.units) {
@@ -53,6 +55,8 @@ class Game extends Battle {
       u.it = u.it.filter(x => !SLOT.includes(x));
     }
     this.got = [];
+    // bản lưu cũ có thể đang mời lõi tướng dù đã có một lõi tướng
+    if (this.hasCore && this.offer?.ids.some(a => AUGS[a].hero)) this.offer = null;
     if (!save) this.meet();
     this.setMap();
     if (save) this.rehome();
@@ -169,8 +173,11 @@ class Game extends Battle {
   }
 
   // ---- quà và phiên chợ
+  // Chỉ lấy tướng còn trong bể; bể hết sạch loại đang tìm thì đành lấy ngoài bể
   randomHero(test) {
-    return randomOf(Object.keys(HEROES).filter(test));
+    const all = Object.keys(HEROES).filter(test);
+    const inPool = all.filter(k => this.canAppear(k));
+    return randomOf(inPool.length ? inPool : all);
   }
 
   // list: các cặp [loại, giá trị] khai trong ENCOUNTERS và AUGS
@@ -185,7 +192,7 @@ class Game extends Battle {
       else if (t === 'heal') this.hp = Math.min(RULES.hp, this.hp + v);
       else if (t === 'cost') this.gain('hero', this.randomHero(costsV));
       else if (t === 'up') {
-        const k = this.randomHero(costsV);
+        const k = this.randomHero(h => costsV(h) && this.left(h) > 2);
         for (let i = 0; i < 3; i++) this.gain('hero', k);
       } else this.gain(t, v);
     }
@@ -226,23 +233,41 @@ class Game extends Battle {
     return [t, v];
   }
 
-  // Quà rơi từ quái: loot 2 luôn ra trang bị, loot 1 ra ngẫu nhiên
+  // Quà rơi từ quái: loot 2 luôn ra trang bị, loot 1 ra ngẫu nhiên.
+  // Vòng thưởng thì quà nằm trong quả cầu, người chơi phải nhặt; trùm thì vào túi luôn.
   drop(f) {
-    const [t, v] = this.gain(...this.rollLoot(f));
-    this.fx.push({ t: 'loot', x: f.x, y: f.y, g: t, v });
+    const [t, v] = this.rollLoot(f);
+    if (this.def.t !== 'farm') return this.take(t, v, f);
+    const near = (at, max) => Math.max(0.3, Math.min(max - 1.3, at + Math.random() * 1.6 - 0.8));
+    const [x, y] = [near(f.x, COLS), near(f.y, ROWS)];
+    this.orbs.push({ t, v, hero: t === 'hero' ? v : null, x, y, fromX: f.x, fromY: f.y, age: 0 });
+  }
+
+  take(t, v, { x, y }) {
+    const [g, got] = this.gain(t, v);
+    this.fx.push({ t: 'loot', x, y, g, v: got });
+  }
+
+  // Nhặt một quả cầu. Trả về false nếu là tướng mà hàng chờ đã đầy; force thì đổi tướng đó ra vàng.
+  collect(orb, force) {
+    if (!force && orb.hero && this.freeBench() < 0 && this.copies(orb.hero) < 2) return false;
+    this.orbs = this.orbs.filter(o => o !== orb);
+    this.take(orb.t, orb.v, orb);
+    return true;
+  }
+
+  collectAll() {
+    for (const orb of this.orbs) this.collect(orb, true);
   }
 
   rollLoot(f) {
     const st = Math.min(4, this.st);
     const q = Math.random();
-    const heroes = Object.keys(HEROES).filter(
-      k => HEROES[k].cost <= (st < 2 ? 1 + (Math.random() < 0.4) : st + 1) && HEROES[k].cost >= st - 1,
-    );
     if (f.loot > 1) return ['item', Team.part(f.e.boss ? 0.25 : 0.1)];
-    if (q < 0.42) return ['gold', 1 + st + ((Math.random() * 2) | 0)];
-    if (q < 0.56) return ['xp', 2 + st];
-    if (q < 0.7) return ['free', 2];
-    return ['hero', randomOf(heroes)];
+    if (q < 0.1) return ['item', Team.part()];
+    if (q < 0.58) return ['gold', 1 + st + ((Math.random() * 2) | 0)];
+    const max = st < 2 ? 1 + (Math.random() < 0.4) : st + 1;
+    return ['hero', this.randomHero(k => HEROES[k].cost <= max && HEROES[k].cost >= st - 1)];
   }
 
   // Phiên chợ: 8 tướng giá khác nhau, mỗi tướng kèm quà; tướng rẻ thì quà nhiều hơn. Chỉ được chọn một.
@@ -251,9 +276,14 @@ class Game extends Battle {
     const costs = { 2: [1, 1, 2, 2, 2, 3, 3, 3], 3: [1, 2, 2, 3, 3, 3, 4, 4], 4: [2, 3, 3, 4, 4, 4, 5, 5] }[
       st
     ];
-    const deck = Object.keys(HEROES).sort(() => Math.random() - 0.5);
+    const deck = Object.keys(HEROES)
+      .filter(k => this.canAppear(k))
+      .sort(() => Math.random() - 0.5);
     const draw = cost => {
-      const i = deck.findIndex(k => HEROES[k].cost === cost);
+      const i = Math.max(
+        0,
+        deck.findIndex(k => HEROES[k].cost === cost),
+      );
       return deck.splice(i, 1)[0];
     };
     const extra = cost => {
@@ -313,9 +343,12 @@ class Game extends Battle {
     const t = this.tiers[this.augs.length] || 2 + ((Math.random() * 2) | 0);
     let ids = [];
     for (let i = 0; i < 3; i++) ids.push(this.deal(t, ids));
-    if (Math.random() < 0.75) ids[(Math.random() * 3) | 0] = this.dealHero(t);
+    if (Math.random() < 0.75) {
+      const i = (Math.random() * 3) | 0;
+      ids[i] = this.dealHero(t) || ids[i];
+    }
     ids = ids
-      .map(a => a || Object.keys(AUGS).find(b => !this.augs.includes(b) && !ids.includes(b)))
+      .map(a => a || Object.keys(AUGS).find(b => !AUGS[b].hero && !this.augs.includes(b) && !ids.includes(b)))
       .filter((a, i, l) => a && l.indexOf(a) === i);
     if (!ids.length) return;
     const n = this.enc === 'trinhsat' ? 2 : 1;
@@ -336,8 +369,14 @@ class Game extends Battle {
     return randomOf(ok);
   }
 
-  // Lõi đổi kỹ năng tướng, ưu tiên tướng đang có
+  // Đã chọn một lõi tướng nào chưa
+  get hasCore() {
+    return this.augs.some(a => AUGS[a].hero);
+  }
+
+  // Lõi đổi kỹ năng tướng, ưu tiên tướng đang có. Mỗi ván chỉ chọn được một, chọn rồi thì không ra nữa.
   dealHero(t, not = []) {
+    if (this.hasCore) return undefined;
     const ok = Object.keys(AUGS).filter(
       a => AUGS[a].t === t && AUGS[a].hero && !this.augs.includes(a) && !not.includes(a),
     );

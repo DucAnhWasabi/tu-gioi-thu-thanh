@@ -45,6 +45,7 @@ giong({ stats, fx, area }) {
 - 50 Lõi nâng cấp, trong đó 15 lõi đổi hẳn kỹ năng của một tướng
 - Trang bị ghép từ hai mảnh, có gợi ý món hợp cho từng tướng
 - Ba loại sát thương, chọn mục tiêu cho từng tướng, bảng thống kê trong trận
+- Bể tướng có hạn, quả cầu phần thưởng rơi ra ở vòng thưởng để người chơi nhặt
 - Ba mức khó, chế độ vô tận và lưu ván trên trình duyệt
 
 | Chuẩn bị đội hình | Trong trận |

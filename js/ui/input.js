@@ -34,6 +34,7 @@ onClick('stats', '[data-tab]', el => {
   statTab = el.dataset.tab;
   stats();
 });
+onClick('gear', '[data-u]', pickGear);
 onClick('info', 'button', clickInfo);
 $('xp').onclick = buyLevel;
 $('reroll').onclick = reroll;
@@ -73,7 +74,7 @@ const KEYS = {
   d: reroll,
   f: buyLevel,
   e: () => sell(selected),
-  ' ': () => (game.phase === 'fight' ? togglePause() : go()),
+  ' ': () => (game.phase === 'fight' && !game.looting ? togglePause() : go()),
   escape: () => {
     selected = null;
     selectedItem = -1;
@@ -139,9 +140,18 @@ for (const el of [board, $('bench'), $('bag')]) el.addEventListener('pointerdown
 addEventListener('pointermove', pressMove);
 addEventListener('pointerup', pressUp);
 addEventListener('pointercancel', endDrag);
+for (const type of ['pointerdown', 'pointermove']) addEventListener(type, trackPointer);
+for (const type of ['pointerup', 'pointercancel'])
+  addEventListener(type, e => {
+    if (e.pointerType !== 'mouse') pointer = null; // nhấc ngón tay thì không còn chỉ vào đâu
+  });
 
 function pressDown(e) {
   if (e.button) return;
+  const orbs = game.orbs.length;
+  trackPointer(e);
+  collectOrbs();
+  if (game.orbs.length < orbs) return; // vừa nhặt quả cầu, không chọn tướng bên dưới
   if (game.phase === 'market' && cellAt(e)) return pressMarket(e);
   const item = bagSlot(e.target);
   const from = item === undefined ? spotAt(e) : null;
@@ -220,9 +230,10 @@ function dropItem({ item, on }, e) {
     return;
   }
   selectedItem = -1;
-  const u = unitAt(spotAt(e));
+  const under = document.elementFromPoint(e.clientX, e.clientY);
+  const u = gearUnit(under) || unitAt(spotAt(e));
   if (u) return useItem(item, u);
-  const other = bagSlot(document.elementFromPoint(e.clientX, e.clientY));
+  const other = bagSlot(under);
   const isPart = i => game.bag[i]?.length === 1;
   if (other !== item && isPart(item) && isPart(other)) forge(item, other);
 }

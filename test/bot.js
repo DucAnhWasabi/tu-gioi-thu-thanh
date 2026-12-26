@@ -134,6 +134,7 @@ const run = (g, cap = 260, dt = 1 / 30) => {
   let t = 0;
   while (g.phase === 'fight' && t < cap) {
     g.step(dt);
+    if (g.orbs.length) g.collectAll();
     g.fx.length = 0;
     t += dt;
   }
@@ -150,6 +151,7 @@ function trial(g, k) {
     offer: null,
     log: {},
     foes: [],
+    orbs: [],
     shots: [],
     queue: [],
     fx: [],

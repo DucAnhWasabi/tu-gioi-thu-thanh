@@ -98,8 +98,12 @@ const EFFECTS = {
   },
   loot(e, x, y) {
     spark(x, y, 24, ['#ffd23e', '#fff'], 50, 0.7, 20);
+    addBeam('prize', 1.1, { x: Math.round(x), y: Math.round(y), type: e.g, v: e.v });
     toast('Nhặt được ' + giftText([e.g, e.v]));
     sfx('buy');
+  },
+  looting() {
+    toast('Hết quái! Rê chuột tới các quả cầu để nhặt');
   },
   down(e, x, y) {
     spark(x, y, 20, ['#fff', '#ff5a5f'], 50);
@@ -181,7 +185,7 @@ const EFFECTS = {
   },
 };
 
-const REDRAW_AFTER = ['loot', 'star', 'lvl', 'world']; // sự kiện làm đổi bảng điều khiển
+const REDRAW_AFTER = ['loot', 'looting', 'star', 'lvl', 'world']; // sự kiện làm đổi bảng điều khiển
 
 function playEffects() {
   const events = game.fx.splice(0);
@@ -227,6 +231,7 @@ function drawBeams(dt) {
 
 // left: phần thời gian còn lại, từ 1 về 0
 const BEAMS = {
+  prize: (b, left) => drawPrize(b, left),
   wave(b, left) {
     const front = Math.round((BOARD_W + 20) * (1 - left)) - 10;
     for (let y = 0; y < BOARD_H; y += 2) {

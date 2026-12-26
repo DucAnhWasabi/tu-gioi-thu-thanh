@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8">
 <title>Tứ Giới Thủ Thành</title>
-<meta name="claude:search" content="Game pixel thủ thành lai đấu cờ nhân phẩm (auto battler, tower defense, kiểu Teamfight Tactics). Người chơi mua tướng, ghép ba để lên sao, đặt tướng đỡ đòn chặn đường, giữ vàng lấy lợi tức, ghép mảnh trang bị và ấn hệ, gặp Kỳ ngộ, chọn Lõi nâng cấp, chọn mục tiêu cho từng tướng, đi chợ chọn tướng và vượt 24 vòng rồi chơi tiếp vô tận trên bản đồ ngẫu nhiên từ chín bối cảnh, ba mức khó. Giao diện đổi màu theo bối cảnh, bàn cờ pixel.">
+<meta name="claude:search" content="Game pixel thủ thành lai đấu cờ nhân phẩm (auto battler, tower defense, kiểu Teamfight Tactics). Người chơi mua tướng, ghép ba để lên sao, đặt tướng đỡ đòn chặn đường, giữ vàng lấy lợi tức, ghép mảnh trang bị và ấn hệ, gặp Kỳ ngộ, chọn Lõi nâng cấp, nhặt quả cầu quái rơi ra, chọn mục tiêu cho từng tướng, đi chợ chọn tướng và vượt 24 vòng rồi chơi tiếp vô tận trên bản đồ ngẫu nhiên từ chín bối cảnh, ba mức khó. Giao diện đổi màu theo bối cảnh, bàn cờ pixel.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Handjet:wght@600;800&display=swap">
 <link rel="stylesheet" href="css/style.css">
@@ -9,7 +9,7 @@
 <main id="app">
   <header id="hud"><b id="wave"></b><span id="track"></span><span class="num" id="hp" title="Máu thành"></span><span class="num" id="fire" hidden></span><span class="num" id="gold" aria-label="Vàng"></span>
     <span class="tools"><button class="btn" id="pause" aria-label="Tạm dừng hoặc chơi tiếp"></button><button class="btn" id="speed" aria-label="Tốc độ">x1</button><button class="btn" id="sound"></button><button class="btn" id="statbtn" aria-label="Bảng thống kê"></button><button class="btn" id="book" aria-label="Sổ tay" title="Sổ tay"></button></span></header>
-  <div id="left"><div id="stage"><canvas id="board" width="264" height="168" aria-label="Bàn cờ"></canvas><div id="count"></div><div id="banner"></div><div id="toast" role="status"></div></div>
+  <div id="left"><div id="mapbox"><div id="gear" aria-label="Tướng đang mang trang bị"></div><div id="stage"><canvas id="board" width="264" height="168" aria-label="Bàn cờ"></canvas><div id="count"></div><div id="banner"></div><div id="toast" role="status"></div></div></div>
   <section id="stats" aria-label="Thống kê trận đánh" hidden></section>
   <div id="bench"></div></div>
   <div id="side"><div id="bag" aria-label="Túi trang bị"></div>
@@ -51,9 +51,11 @@
 <script src="js/ui/sound.js"></script>
 <script src="js/ui/hud.js"></script>
 <script src="js/ui/stats.js"></script>
+<script src="js/ui/gear.js"></script>
 <script src="js/ui/info.js"></script>
 <script src="js/ui/render.js"></script>
 <script src="js/ui/effects.js"></script>
+<script src="js/ui/orbs.js"></script>
 <script src="js/ui/dialogs.js"></script>
 <script src="js/ui/handbook.js"></script>
 <script src="js/ui/actions.js"></script>

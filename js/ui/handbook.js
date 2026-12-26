@@ -51,7 +51,12 @@ function rulesPage() {
   <p>Nút biểu đồ ở thanh trên (phím T) mở bảng thống kê sát thương, chống chịu và hồi phục của từng tướng. Số liệu tính lại từ đầu mỗi khi bấm Đánh.</p>
   <h3>Giá tướng</h3><p>Tướng giá từ 1 đến 5 vàng, càng đắt càng mạnh. Cấp càng cao càng dễ gặp tướng đắt.</p>
   ${table([['<th>Cấp</th>', ...costs], ...levels])}
-  <h3>Các vòng</h3><p>1-1 đến 1-3 là quái farm. Giai đoạn 2, 3, 4 có bảy vòng: đánh ở vòng 1, 2, 3, 5, 6, đi chợ ở vòng 4, quái rơi tài nguyên ở vòng 7. Trùm ở vòng 6. Riêng 4-7 là trùm cuối. Mỗi giai đoạn bốc ngẫu nhiên một bản đồ. Quái viền đỏ đội vương miện là quái tinh nhuệ, trâu hơn và lọt vào mất gấp đôi máu.</p>
+  <h3>Bể tướng</h3><p>Mỗi tướng chỉ có một số bản nhất định trong bể. Mua hoặc nhận tướng thì bể vơi đi nên tướng đó khó ra hơn, bán thì trả lại bể. Tướng đã lên 3 sao thì không ra nữa. Chạm vào một tướng để xem trong bể còn mấy bản.</p>
+  ${table([
+    ['<th>Giá</th>', ...costs],
+    ['<th>Số bản mỗi tướng</th>', ...RULES.pool.slice(1).map(n => `<td>${n}</td>`)],
+  ])}
+  <h3>Các vòng</h3><p>1-1 đến 1-3 là quái farm. Giai đoạn 2, 3, 4 có bảy vòng: đánh ở vòng 1, 2, 3, 5, 6, đi chợ ở vòng 4, vòng thưởng ở vòng 7. Ở 1-1 đến 1-3 và vòng 7, quái mang túi sáng gục xuống sẽ rơi quả cầu: vàng là tiền, xanh là tướng, tím là trang bị. Rê chuột (hoặc chạm) tới quả cầu để nhặt. Hết quái mà còn quả cầu thì có 15 giây để nhặt, quá giờ thì tự nhặt. Trùm ở vòng 6. Riêng 4-7 là trùm cuối. Mỗi giai đoạn bốc ngẫu nhiên một bản đồ. Quái viền đỏ đội vương miện là quái tinh nhuệ, trâu hơn và lọt vào mất gấp đôi máu.</p>
   <h3>Chế độ vô tận</h3><p>Thắng 4-7 thì được chơi tiếp với đội hình đang có, thành hồi đầy máu. Mỗi giai đoạn vẫn có bảy vòng, bản đồ mới và một biến dị (từ giai đoạn 8 là hai). Mỗi vòng thứ 2 của giai đoạn được chọn thêm một lõi. Trận nào quá 90 giây thì quái nổi điên: hết bị làm chậm, choáng, đẩy lùi và đánh càng lúc càng đau. Kỷ lục lưu riêng cho từng mức khó.</p>${mutants.join('')}`;
 }
 
@@ -100,7 +105,7 @@ function augsPage() {
   const encounters = Object.values(ENCOUNTERS).map(e =>
     entry('#f2c14e', bigIcon(ICOURL[e.ic]), e.name, `${e.desc}.`),
   );
-  return `<h3>Lõi nâng cấp</h3><p>Trước vòng 2-2, 3-2 và 4-2 bạn được chọn 1 trong 3 lõi. Mỗi lõi đổi được một lần. Lõi tướng tặng thêm tướng và đổi hẳn kỹ năng của tướng đó. Bậc Bạc, Vàng hay Đa sắc do ván đấu quyết định.</p>
+  return `<h3>Lõi nâng cấp</h3><p>Trước vòng 2-2, 3-2 và 4-2 bạn được chọn 1 trong 3 lõi. Mỗi lõi đổi được một lần. Lõi tướng tặng thêm tướng và đổi hẳn kỹ năng của tướng đó, mỗi ván chỉ chọn được một lõi tướng. Bậc Bạc, Vàng hay Đa sắc do ván đấu quyết định.</p>
   ${list(augs)}
   <h3>Kỳ ngộ</h3><p>Mỗi ván mới bốc ngẫu nhiên một kỳ ngộ trước khi bắt đầu.</p>
   ${list(encounters)}`;

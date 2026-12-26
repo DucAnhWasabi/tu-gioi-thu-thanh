@@ -16,9 +16,10 @@ function loop(now) {
   const running = !paused && $('modal').hidden;
   const fighting = game.phase === 'fight';
   if (running && fighting) {
-    pending += dt * speed;
+    pending += dt * (game.looting ? 1 : speed);
     for (; pending >= STEP; pending -= STEP) game.step(STEP);
   }
+  collectOrbs();
   playEffects();
   const rate = game.phase === 'fight' ? speed : 1;
   render(running ? dt * rate : 0);
@@ -109,6 +110,7 @@ function begin(save) {
   beams = [];
   paused = false;
   lastNums = '';
+  pointer = refusedOrb = null;
   drawPause();
   playing = true;
   $('title').hidden = true;
@@ -123,15 +125,21 @@ function begin(save) {
 // Phóng bàn cờ vừa khung hình; màn thường thì phóng theo số nguyên để điểm ảnh đều nhau
 function fit() {
   const wide = innerWidth >= 1080;
-  if (wide) $('side').append($('stats'));
-  else $('stage').after($('stats'));
+  if (wide !== ($('stats').parentNode === $('side')))
+    wide ? $('side').append($('stats')) : $('mapbox').after($('stats'));
+  const gear = innerWidth >= 680 ? 74 : 0; // cột trang bị bên trái bản đồ, màn hẹp thì nằm dưới bản đồ
   const sidePadding = innerWidth <= 480 ? 32 : 24;
-  const maxW = wide ? Math.min(1280, innerWidth) - 464 : Math.min(784, innerWidth) - sidePadding - 20;
+  const maxW = wide
+    ? Math.min(1280, innerWidth) - 414 - gear
+    : Math.min(784, innerWidth) - sidePadding - 20 - gear;
   const maxH = wide ? Math.max(336, innerHeight - 290) : Infinity;
   const zoom = Math.min(maxW / BOARD_W, maxH / BOARD_H);
   const density = devicePixelRatio || 1;
   const scale = density >= 2 ? zoom : Math.max(1, Math.floor(zoom * density)) / density;
   board.style.width = BOARD_W * scale + 'px';
+  // cột phải rộng 404, bản đồ to quá thì nhường bớt
+  const room = Math.min(1280, innerWidth) - 60 - gear - BOARD_W * scale;
+  document.documentElement.style.setProperty('--side', Math.min(404, Math.floor(room)) + 'px');
   board.style.height = BOARD_H * scale + 'px';
   if (playing) return;
   const pixel = innerWidth < 600 ? 2 : Math.max(2, Math.round(innerWidth / 420));
