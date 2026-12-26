@@ -358,8 +358,9 @@ $('book').onclick = $('book2').onclick = book;
 
 let paint = null, painted = 0;
 function fit() {
-  const d = devicePixelRatio || 1, wide = innerWidth >= 1080, W = wide ? Math.min(1240, innerWidth) - 24 - 398 - 24 : Math.min(784, innerWidth) - (innerWidth <= 480 ? 32 : 24) - 20;
-  const H = wide ? Math.max(336, innerHeight - 216 - (statOn && playing ? 130 : 0)) : 1e4, z = Math.min(W/264, H/168), k = d >= 2 ? z : Math.max(1, Math.floor(z*d)) / d; // màn nét cao thì không cần làm tròn
+  if (innerWidth >= 1080) $('side').append($('stats')); else $('stage').after($('stats')); // bảng thống kê theo bố cục
+  const d = devicePixelRatio || 1, wide = innerWidth >= 1080, W = wide ? Math.min(1280, innerWidth) - 24 - 420 - 20 : Math.min(784, innerWidth) - (innerWidth <= 480 ? 32 : 24) - 20;
+  const H = wide ? Math.max(336, innerHeight - 290) : 1e4, z = Math.min(W/264, H/168), k = d >= 2 ? z : Math.max(1, Math.floor(z*d)) / d; // màn nét cao thì không cần làm tròn
   cv.style.width = 264*k + 'px'; cv.style.height = 168*k + 'px';
   if (!playing) { const s = innerWidth < 600 ? 2 : Math.max(2, Math.round(innerWidth/420)); paint = poster($('poster'), Math.ceil(innerWidth/s), Math.ceil(innerHeight/s)); paint(prev/1000); }
 }
