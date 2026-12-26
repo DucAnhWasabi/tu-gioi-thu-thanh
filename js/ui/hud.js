@@ -50,7 +50,7 @@ function hudNums() {
   const nums = [hp, gold, maxInterest, streak].join('|');
   if (nums === lastNums) return;
   lastNums = nums;
-  const life = Math.min(100, (hp / RULES.hp) * 100);
+  const life = Math.min(100, (hp / game.maxHp) * 100);
   $('hp').innerHTML = `${img(HEART)}${hp}<span id="life"><i style="width:${life}%"></i></span>`;
   $('fire').hidden = !streak;
   $('fire').innerHTML = `${img(ICOURL.phudong)}${streak}`;
@@ -69,7 +69,7 @@ function drawBench() {
   $('bench').innerHTML = Array.from({ length: RULES.bench }, (_, i) => {
     const u = game.units.find(v => v.b === i);
     if (!u) return `<button data-b="${i}" class=" " aria-label="Ô chờ trống"></button>`;
-    const mark = `${u === selected ? 'sel' : ''} ${fits(u.k, game.bag[selectedItem]) ? 'fit' : ''}`;
+    const mark = `${u === selected ? 'sel' : ''} ${suits(u) ? 'fit' : ''}`;
     const worn = u.it.map(x => img(ICOURL[x])).join('');
     return `<button data-b="${i}" class="${mark}" aria-label="${HEROES[u.k].name} ${u.star} sao">${pic(URLS[u.k])}<span class="stars">${stars(u.star)}</span><span class="worn">${worn}</span></button>`;
   }).join('');
@@ -78,14 +78,21 @@ function drawBench() {
 function drawBag() {
   const mark = i => (selectedItem === i ? 'sel' : '');
   const tool = `<button data-i="tool" class="${mark('tool')}" aria-label="Kìm tháo đồ, còn ${game.tools}">${pic(ICOURL.tool)}<em>${game.tools}</em></button>`;
-  const slots = Array.from({ length: Math.max(8, game.bag.length) }, (_, i) => {
+  const dups = game.dups.map((n, i) => {
+    const id = 'dup' + (i + 1);
+    return n
+      ? `<button data-i="${id}" class="full ${mark(id)}" aria-label="${DUP_NAME[i + 1]}, còn ${n}">${pic(ICOURL[id])}<em>${n}</em></button>`
+      : '';
+  });
+  const kinds = dups.filter(Boolean).length;
+  const slots = Array.from({ length: Math.max(8 - kinds, game.bag.length) }, (_, i) => {
     const x = game.bag[i];
     if (!x) return '<span></span>';
     if (SLOT.includes(x) && game.bag.indexOf(x) < i) return ''; // vương miện giống nhau xếp chung một ô
     const n = SLOT.includes(x) ? game.bag.filter(y => y === x).length : 1;
     return `<button data-i="${i}" class="${x.length > 1 ? 'full' : ''} ${mark(i)}" aria-label="${ITEMS[x].name}${n > 1 ? `, có ${n} cái` : ''}">${pic(ICOURL[x])}${n > 1 ? `<em>${n}</em>` : ''}</button>`;
   });
-  $('bag').innerHTML = tool + slots.join('');
+  $('bag').innerHTML = tool + dups.join('') + slots.join('');
 }
 
 // Kỳ ngộ và các lõi đã chọn; ô lõi chưa tới lượt thì ghi tên vòng
@@ -99,10 +106,10 @@ function drawPerks() {
   $('perks').innerHTML = [
     enc &&
       `<button data-p="enc" class="${mark('enc')}" aria-label="Kỳ ngộ ${enc.name}">${img(ICOURL[enc.ic])}</button>`,
-    ...AUG_ROUNDS.map((r, i) =>
+    ...game.augRounds.map((r, i) =>
       game.augs[i] ? perk(game.augs[i]) : `<span title="Lõi nâng cấp ở ${r}">${r}</span>`,
     ),
-    ...game.augs.slice(AUG_ROUNDS.length).map(perk),
+    ...game.augs.slice(game.augRounds.length).map(perk),
   ]
     .filter(Boolean)
     .join('');
@@ -130,7 +137,7 @@ function oddsAt(level) {
 }
 
 function drawShop() {
-  $('odds').innerHTML = oddsAt(game.lvl)
+  $('odds').innerHTML = oddsAt(game.shopLvl)
     .map((v, i) => `<span style="--c:${COST_COLOR[i + 1]}" title="Tướng ${i + 1} vàng"><i></i>${v}%</span>`)
     .join('');
   $('shop').innerHTML = game.shop

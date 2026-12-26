@@ -4,13 +4,13 @@
 // Tên có dấu | thì mỗi ván chọn ngẫu nhiên một trong hai.
 // g: [loại quái, số lượng, giãn cách giây]
 const ROUNDS = [
-  { r: '1-1', w: 'viet', t: 'farm', m: 1, l: 2, it: 1, g: [['tom', 6, 1.4]] },
+  { r: '1-1', w: 'viet', t: 'farm', m: 1, l: 3, it: 1, g: [['tom', 6, 1.4]] },
   {
     r: '1-2',
     w: 'viet',
     t: 'farm',
     m: 1.1,
-    l: 3,
+    l: 4,
     it: 1,
     g: [
       ['tom', 8, 1],
@@ -22,8 +22,8 @@ const ROUNDS = [
     w: 'viet',
     t: 'farm',
     m: 1.1,
-    l: 4,
-    it: 2,
+    l: 6,
+    it: 3,
     g: [
       ['matroi', 6, 0.8],
       ['tom', 8, 0.9],
@@ -79,10 +79,10 @@ const ROUNDS = [
     w: 'trung',
     t: 'farm',
     m: 1.8,
-    l: 5,
-    it: 3,
+    l: 8,
+    it: 5,
     g: [
-      ['ruong', 4, 1.3],
+      ['ruong', 7, 1.1],
       ['hotinh', 1, 1],
     ],
   },
@@ -137,10 +137,10 @@ const ROUNDS = [
     w: 'samac',
     t: 'farm',
     m: 3.4,
-    l: 7,
-    it: 4,
+    l: 11,
+    it: 7,
     g: [
-      ['ruong', 6, 1.2],
+      ['ruong', 10, 1],
       ['hotinh', 1, 1],
     ],
   },
@@ -339,7 +339,7 @@ const ENDLESS = [
     4.6,
     [
       [
-        ['ruong', 8, 1],
+        ['ruong', 11, 0.9],
         ['hotinh', 2, 2],
       ],
     ],

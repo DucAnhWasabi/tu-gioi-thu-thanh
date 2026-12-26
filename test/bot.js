@@ -248,6 +248,13 @@ function play(smart) {
     thoigian: 8,
     bayBang: 6,
     battu: 5,
+    vuongmien: 9,
+    sieusao: 5,
+    quacap: 7,
+    hangsang: 6,
+    vuongtoc: 8,
+    muacau: 6,
+    lieulinh: 6,
   };
   const aug = () => {
     while (g.offer) {
@@ -308,6 +315,14 @@ function play(smart) {
       }
       break;
     }
+    for (const size of [2, 1])
+      while (g.dups[size - 1]) {
+        const u = g.units
+          .filter(u => !g.whyNoCopy(u, size))
+          .sort((a, b) => HEROES[b.k].cost - HEROES[a.k].cost)[0];
+        if (!u) break;
+        g.copyHero(u, size);
+      }
     if (smart) {
       let best;
       let bs = 1e9;

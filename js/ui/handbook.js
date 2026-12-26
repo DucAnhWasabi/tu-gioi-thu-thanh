@@ -56,7 +56,7 @@ function rulesPage() {
     ['<th>Giá</th>', ...costs],
     ['<th>Số bản mỗi tướng</th>', ...RULES.pool.slice(1).map(n => `<td>${n}</td>`)],
   ])}
-  <h3>Các vòng</h3><p>1-1 đến 1-3 là quái farm. Giai đoạn 2, 3, 4 có bảy vòng: đánh ở vòng 1, 2, 3, 5, 6, đi chợ ở vòng 4, vòng thưởng ở vòng 7. Ở 1-1 đến 1-3 và vòng 7, quái mang túi sáng gục xuống sẽ rơi quả cầu: vàng là tiền, xanh là tướng, tím là trang bị. Rê chuột (hoặc chạm) tới quả cầu để nhặt. Hết quái mà còn quả cầu thì có 15 giây để nhặt, quá giờ thì tự nhặt. Trùm ở vòng 6. Riêng 4-7 là trùm cuối. Mỗi giai đoạn bốc ngẫu nhiên một bản đồ. Quái viền đỏ đội vương miện là quái tinh nhuệ, trâu hơn và lọt vào mất gấp đôi máu.</p>
+  <h3>Các vòng</h3><p>1-1 đến 1-3 là quái farm. Giai đoạn 2, 3, 4 có bảy vòng: đánh ở vòng 1, 2, 3, 5, 6, đi chợ ở vòng 4, vòng thưởng ở vòng 7. Ở 1-1 đến 1-3 và vòng 7, quái mang túi sáng gục xuống sẽ rơi quả cầu: vàng là tiền, xanh là tướng, tím là trang bị, lục là máy sao chép. Rê chuột (hoặc chạm) tới quả cầu để nhặt. Hết quái mà còn quả cầu thì có 15 giây để nhặt, quá giờ thì tự nhặt. Trùm ở vòng 6. Riêng 4-7 là trùm cuối. Mỗi giai đoạn bốc ngẫu nhiên một bản đồ. Quái viền đỏ đội vương miện là quái tinh nhuệ, trâu hơn và lọt vào mất gấp đôi máu.</p>
   <h3>Chế độ vô tận</h3><p>Thắng 4-7 thì được chơi tiếp với đội hình đang có, thành hồi đầy máu. Mỗi giai đoạn vẫn có bảy vòng, bản đồ mới và một biến dị (từ giai đoạn 8 là hai). Mỗi vòng thứ 2 của giai đoạn được chọn thêm một lõi. Trận nào quá 90 giây thì quái nổi điên: hết bị làm chậm, choáng, đẩy lùi và đánh càng lúc càng đau. Kỷ lục lưu riêng cho từng mức khó.</p>${mutants.join('')}`;
 }
 
@@ -87,7 +87,7 @@ function itemsPage() {
   const items = Object.entries(ITEMS).map(([id, item]) =>
     entry(id.length > 1 ? '#f2c14e' : '#a9b0bd', bigIcon(ICOURL[id]), item.name, itemNote(id, item)),
   );
-  return `<h3>Trang bị</h3><p>Quái mang túi sáng, trùm và phiên chợ cho mảnh trang bị. Hai mảnh ghép thành một món hoàn chỉnh, ghép trong túi hoặc ngay trên người tướng. Mỗi tướng mang tối đa 3 món. Muốn tháo phải dùng kìm, còn bán tướng thì đồ tự về túi.</p><p>Chạm một tướng để xem ba món đề xuất. Viền vàng là món có sẵn trong túi, viền xanh là ghép được ngay. Chọn một món trong túi thì tướng hợp với món đó có mũi tên xanh.</p><p>Ngọc đỏ và ngọc đen hiếm hơn. Ghép ngọc với mảnh thường ra ấn, người mang ấn được tính thêm hệ đó. Ghép hai viên ngọc với nhau ra vương miện. Vương miện chỉ cần nằm trong túi là thêm 1 chỗ đặt tướng, không phải đeo. Phiên chợ luôn có một viên ngọc.</p>
+  return `<h3>Trang bị</h3><p>Mảnh trang bị chỉ có ở vòng thưởng, phiên chợ, lõi nâng cấp và kỳ ngộ. Vòng đánh thường và vòng trùm không rơi trang bị. Hai mảnh ghép thành một món hoàn chỉnh, ghép trong túi hoặc ngay trên người tướng. Mỗi tướng mang tối đa 3 món. Muốn tháo phải dùng kìm, còn bán tướng thì đồ tự về túi.</p><p>Chạm một tướng để xem ba món đề xuất. Viền vàng là món có sẵn trong túi, viền xanh là ghép được ngay. Chọn một món trong túi thì tướng hợp với món đó có mũi tên xanh.</p><p>Ngọc đỏ và ngọc đen hiếm hơn: mỗi mảnh ở vòng thưởng và phiên chợ có 10% là ngọc, ngoài ra không nơi nào có. Ghép ngọc với mảnh thường ra ấn, người mang ấn được tính thêm hệ đó. Ghép hai viên ngọc với nhau ra vương miện. Vương miện chỉ cần nằm trong túi là thêm 1 chỗ đặt tướng, không phải đeo.</p><p>Máy sao chép nằm trong túi, dùng lên một tướng thì nhận thêm một bản 1 sao của tướng đó. Máy nhỏ chép được tướng 1 đến 3 vàng, máy lớn chép được mọi tướng. Hồ Tinh Chín Đuôi ở vòng thưởng luôn mang một máy, phiên chợ luôn có một tướng kèm máy, máy lớn chỉ có từ giai đoạn 3.</p>
   ${table(recipes)}
   ${list(items)}`;
 }
@@ -105,7 +105,7 @@ function augsPage() {
   const encounters = Object.values(ENCOUNTERS).map(e =>
     entry('#f2c14e', bigIcon(ICOURL[e.ic]), e.name, `${e.desc}.`),
   );
-  return `<h3>Lõi nâng cấp</h3><p>Trước vòng 2-2, 3-2 và 4-2 bạn được chọn 1 trong 3 lõi. Mỗi lõi đổi được một lần. Lõi tướng tặng thêm tướng và đổi hẳn kỹ năng của tướng đó, mỗi ván chỉ chọn được một lõi tướng. Bậc Bạc, Vàng hay Đa sắc do ván đấu quyết định.</p>
+  return `<h3>Lõi nâng cấp</h3><p>Trước vòng 2-2, 3-2 và 4-2 (vài kỳ ngộ đổi lịch này) bạn được chọn 1 trong 3 lõi. Mỗi lõi đổi được một lần. Lõi tướng tặng thêm tướng và đổi hẳn kỹ năng của tướng đó, mỗi ván chỉ chọn được một lõi tướng. Bậc Bạc, Vàng hay Đa sắc do ván đấu quyết định.</p>
   ${list(augs)}
   <h3>Kỳ ngộ</h3><p>Mỗi ván mới bốc ngẫu nhiên một kỳ ngộ trước khi bắt đầu.</p>
   ${list(encounters)}`;

@@ -128,10 +128,10 @@ function unitAt(spot) {
   return spot.b !== undefined ? game.units.find(u => u.b === spot.b) : game.at(spot.x, spot.y);
 }
 
-// Ô túi dưới con trỏ: số thứ tự, 'tool' hoặc undefined
+// Ô túi dưới con trỏ: số thứ tự, 'tool', 'dup1', 'dup2' hoặc undefined
 function bagSlot(el) {
   const i = el?.closest?.('[data-i]')?.dataset.i;
-  return i === undefined || i === 'tool' ? i : +i;
+  return i === undefined || isNaN(i) ? i : +i;
 }
 
 // ---- kéo thả và chạm
@@ -197,7 +197,7 @@ function beginDrag() {
   } else {
     selectedItem = drag.item;
     selected = null;
-    $('ghost').src = ICOURL[drag.item === 'tool' ? 'tool' : game.bag[drag.item]];
+    $('ghost').src = ICOURL[typeof drag.item === 'string' ? drag.item : game.bag[drag.item]];
   }
   $('ghost').hidden = false;
   draw();
@@ -220,6 +220,7 @@ function pressUp(e) {
 
 function useItem(item, u) {
   if (item === 'tool') strip(u);
+  else if (dupSize(item)) copyHero(u, dupSize(item));
   else wear(item, u);
 }
 

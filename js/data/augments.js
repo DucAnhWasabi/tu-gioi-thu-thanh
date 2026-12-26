@@ -1,6 +1,8 @@
 // Lõi nâng cấp và Kỳ ngộ.
 
 const AUG_ROUNDS = ['2-2', '3-2', '4-2'];
+// Kỳ ngộ đổi lịch chọn lõi
+const AUG_ROUNDS_BY = { loisom: ['2-1', '2-5', '3-1'], themloi: ['2-2', '3-2', '3-5', '4-2'] };
 
 const TIER = [
   '',
@@ -53,10 +55,13 @@ const AUGS = {
   },
   ngocquy: {
     t: 2,
-    name: 'Ngọc thô',
-    desc: 'Nhận 1 viên ngọc đỏ hoặc đen và 1 mảnh',
-    ic: 'r',
-    now: [['gem'], ['part']],
+    name: 'Xưởng nhân bản',
+    desc: 'Nhận 2 máy sao chép nhỏ',
+    ic: 'dup1',
+    now: [
+      ['dup', 1],
+      ['dup', 1],
+    ],
   },
   huyhieu: {
     t: 2,
@@ -102,7 +107,7 @@ const AUGS = {
     t: 2,
     eco: 1,
     name: 'Chiến lợi phẩm',
-    desc: 'Hạ quái tinh nhuệ được 1 vàng, hạ trùm được thêm 1 mảnh',
+    desc: 'Hạ quái tinh nhuệ được 1 vàng, hạ trùm được thêm 6 vàng',
     ic: 'samac',
     fx: { loot: 1 },
   },
@@ -178,12 +183,12 @@ const AUGS = {
   },
   vuongtoc: {
     t: 3,
-    name: 'Song ngọc',
-    desc: 'Nhận 1 ngọc đỏ và 1 ngọc đen',
-    ic: 'e',
+    name: 'Máy nhân bản tối tân',
+    desc: 'Nhận 1 máy sao chép lớn và 1 máy sao chép nhỏ',
+    ic: 'dup2',
     now: [
-      ['item', 'r'],
-      ['item', 'e'],
+      ['dup', 2],
+      ['dup', 1],
     ],
   },
   battu: {
@@ -202,6 +207,149 @@ const AUGS = {
     fx: { luck: 0.4 },
   },
   thoigian: { t: 3, name: 'Ngưng thời gian', desc: 'Mọi quái đi chậm hơn 20%', ic: 'cb', fx: { slow: 0.2 } },
+  // ---- lõi thêm ở bản 11
+  khithe: {
+    t: 1,
+    eco: 1,
+    name: 'Khí thế',
+    desc: 'Chuỗi thắng lên ngay 4 vòng và nhận 4 vàng',
+    ic: 'phudong',
+    now: [
+      ['streak', 4],
+      ['gold', 4],
+    ],
+  },
+  tinhnguyen: {
+    t: 1,
+    name: 'Quân tình nguyện',
+    desc: 'Nhận 5 tướng 1 vàng ngẫu nhiên',
+    ic: 'dodon',
+    now: Array(5).fill(['cost', 1]),
+  },
+  banthu: {
+    t: 1,
+    name: 'Bản sao thử nghiệm',
+    desc: 'Nhận 1 máy sao chép nhỏ và 4 vàng',
+    ic: 'dup1',
+    now: [
+      ['dup', 1],
+      ['gold', 4],
+    ],
+  },
+  thoren: {
+    t: 1,
+    eco: 1,
+    name: 'Tay nghề thợ rèn',
+    desc: 'Mỗi lần ghép xong một trang bị được 2 lượt đổi tướng miễn phí',
+    ic: 'ka',
+    fx: { craft: 2 },
+  },
+  lieulinh: {
+    t: 1,
+    name: 'Liều lĩnh',
+    desc: 'Tướng không đỡ đòn +20% sát thương, tướng đỡ đòn -15% máu',
+    ic: 'kb',
+    fx: { back: 0.2, hp: -0.15 },
+  },
+  hangngu: {
+    t: 1,
+    name: 'Hàng ngũ chỉnh tề',
+    desc: 'Tướng đỡ đòn +35 giáp và 35 kháng phép',
+    ic: 'dodon',
+    fx: { guard: 35 },
+  },
+  hangsang: {
+    t: 2,
+    eco: 1,
+    name: 'Cửa hiệu hạng sang',
+    desc: 'Cửa hàng ra tướng như thể bạn cao hơn 1 cấp, nhận thêm 4 vàng',
+    ic: 'viet',
+    now: [['gold', 4]],
+    fx: { shop: 1 },
+  },
+  sieusao: {
+    t: 2,
+    name: 'Dàn siêu sao',
+    desc: 'Mỗi tướng 3 sao trên sân cho toàn đội +7% sát thương, tối đa 42%. Nhận 5 lượt đổi miễn phí',
+    ic: 'nhatthan',
+    now: [['free', 5]],
+    fx: { star: 0.07 },
+  },
+  kynguyen: {
+    t: 2,
+    eco: 1,
+    name: 'Kỷ nguyên mới',
+    desc: 'Ngay bây giờ và đầu mỗi giai đoạn nhận 6 kinh nghiệm và 3 lượt đổi miễn phí',
+    ic: 'cb',
+    now: [
+      ['xp', 6],
+      ['free', 3],
+    ],
+    fx: { epoch: 1 },
+  },
+  hapthu: {
+    t: 2,
+    name: 'Hấp thu linh lực',
+    desc: 'Tướng hạ một quái thì hồi 12% năng lượng',
+    ic: 'bn',
+    fx: { killMana: 0.12 },
+  },
+  hutmau: {
+    t: 2,
+    name: 'Khát máu',
+    desc: '4% sát thương gây ra thành máu cho mình, hoặc cho tướng đỡ đòn yếu nhất nếu mình không có máu',
+    ic: 'km',
+    fx: { vamp: 0.04 },
+  },
+  tuilon: {
+    t: 2,
+    name: 'Túi đồ lớn',
+    desc: 'Nhận 3 mảnh trang bị, 2 vàng và 1 kìm tháo đồ',
+    ic: 'a',
+    now: [['part'], ['part'], ['part'], ['gold', 2], ['tool', 1]],
+  },
+  muacau: {
+    t: 2,
+    eco: 1,
+    name: 'Mưa quả cầu',
+    desc: 'Mỗi vòng thưởng có thêm 3 quái mang quà',
+    ic: 'samac',
+    fx: { orbs: 3 },
+  },
+  vuongmien: {
+    t: 3,
+    name: 'Vương miện nguyền rủa',
+    desc: 'Thêm 2 chỗ đặt tướng, nhưng quái lọt vào thành làm mất gấp đôi máu',
+    ic: 'ee',
+    fx: { slot: 2, leak: 1 },
+  },
+  quacap: {
+    t: 3,
+    name: 'Quà lên cấp',
+    desc: 'Mỗi lần lên cấp nhận 1 tướng 2 sao, cấp càng cao tướng càng đắt. Nhận 8 kinh nghiệm',
+    ic: 'troluc',
+    now: [['xp', 8]],
+    fx: { birthday: 1 },
+  },
+  tieukhon: {
+    t: 3,
+    eco: 1,
+    name: 'Tiêu tiền khôn ngoan',
+    desc: 'Mỗi lần đổi tướng được 2 kinh nghiệm. Nhận 5 lượt đổi miễn phí',
+    ic: 'xp',
+    now: [['free', 5]],
+    fx: { rollXp: 2 },
+  },
+  thandong: {
+    t: 3,
+    name: 'Thần đồng xóm nhỏ',
+    desc: 'Nhận 1 tướng 1 vàng đã lên 3 sao và 10 vàng',
+    ic: 'nhatthan',
+    now: [
+      ['star3', 1],
+      ['gold', 10],
+    ],
+  },
 };
 
 AUGS.tinhnhue.desc += ' và 8 vàng';
@@ -414,7 +562,12 @@ const ENCOUNTERS = {
     ic: 'thansu',
     now: [['emblem'], ['emblem'], ['emblem']],
   },
-  ngoc: { name: 'Ngọc rơi', desc: 'Bắt đầu với 1 viên ngọc đỏ hoặc đen', ic: 'r', now: [['gem']] },
+  ngoc: {
+    name: 'Phòng thí nghiệm',
+    desc: 'Bắt đầu với 1 máy sao chép nhỏ',
+    ic: 'dup1',
+    now: [['dup', 1]],
+  },
   phucap: { name: 'Phụ cấp vàng', desc: 'Đầu mỗi giai đoạn nhận 5 đến 10 vàng', ic: 'gold' },
   vedoi: { name: 'Vé đổi tướng', desc: 'Đầu mỗi giai đoạn nhận 5 lượt đổi miễn phí', ic: 'free' },
   recap: { name: 'Học phí giảm', desc: 'Mỗi cấp cần ít hơn 2 kinh nghiệm', ic: 'xp' },
@@ -438,4 +591,31 @@ const ENCOUNTERS = {
     tiers: [3, 3, 3],
   },
   trinhsat: { name: 'Trinh sát', desc: 'Mỗi lõi được đổi thêm 1 lần', ic: 'ca' },
+  // ---- kỳ ngộ thêm ở bản 11
+  mocvang: { name: 'Mở màn vàng', desc: 'Lõi nâng cấp đầu tiên là bậc Vàng', ic: 'viet', tiers: [2, 0, 0] },
+  ketvang: { name: 'Kết màn vàng', desc: 'Lõi nâng cấp cuối cùng là bậc Vàng', ic: 'viet', tiers: [0, 0, 2] },
+  loisom: {
+    name: 'Lõi đến sớm',
+    desc: 'Được chọn lõi nâng cấp ở 2-1, 2-5 và 3-1 thay vì 2-2, 3-2 và 4-2',
+    ic: 'cc',
+  },
+  themloi: { name: 'Lõi thứ tư', desc: 'Được chọn thêm một lõi nâng cấp ở 3-5', ic: 'bb' },
+  lehoi: { name: 'Lễ hội quả cầu', desc: 'Mỗi vòng thưởng có thêm 2 quái mang quà', ic: 'samac' },
+  quamua: {
+    name: 'Quà theo mùa',
+    desc: 'Đầu mỗi giai đoạn nhận một món quà bất ngờ: vàng, kinh nghiệm, tướng hoặc máy sao chép',
+    ic: 'troluc',
+  },
+  trung: {
+    name: 'Trứng rồng',
+    desc: 'Đầu giai đoạn 3 trứng nở ra 1 tướng 4 vàng, 1 máy sao chép lớn và 10 vàng',
+    ic: 'longtoc',
+  },
+  chodem: { name: 'Chợ đêm', desc: 'Mỗi phiên chợ được chọn 2 tướng', ic: 'gold' },
+  thanhluy: {
+    name: 'Thành lũy kiên cố',
+    desc: 'Thành có 25 máu thay vì 20',
+    ic: 'trung',
+    now: [['wall', 5]],
+  },
 };

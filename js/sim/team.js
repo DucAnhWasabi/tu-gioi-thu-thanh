@@ -32,9 +32,14 @@ class Team extends World {
   }
 
   // ---- cửa hàng
+  // Cấp dùng để tính tỉ lệ ra tướng
+  get shopLvl() {
+    return Math.min(RULES.maxLvl, this.lvl + this.augBonus('shop'));
+  }
+
   // Bày 5 tướng mới, giá theo tỉ lệ của cấp hiện tại. Năm tướng cũ quay về bể trước khi bốc.
   roll() {
-    const odds = ODDS[this.lvl];
+    const odds = ODDS[this.shopLvl];
     const sum = odds.reduce((a, b) => a + b);
     this.shop = [];
     for (let i = 0; i < 5; i++) {
@@ -82,6 +87,7 @@ class Team extends World {
       this.gold -= RULES.reroll;
     }
     this.roll();
+    if (this.augBonus('rollXp')) this.addXp(this.augBonus('rollXp'));
     return true;
   }
 
@@ -186,6 +192,7 @@ class Team extends World {
       this.xp -= this.need();
       this.lvl++;
       this.fx.push({ t: 'lvl' });
+      if (this.augBonus('birthday')) this.reward([['up', this.lvl < 6 ? 1 : this.lvl < 8 ? 2 : 3]]);
     }
   }
 
@@ -241,13 +248,13 @@ class Team extends World {
   }
 
   // ---- trang bị
-  // Một mảnh ngẫu nhiên, gem: tỉ lệ ra ngọc
-  static part(gem = 0.07) {
+  // Một mảnh ngẫu nhiên. gem: tỉ lệ ra ngọc, chỉ vòng thưởng và phiên chợ mới có
+  static part(gem = 0) {
     return Math.random() < gem ? randomOf('re') : randomOf(BASIC);
   }
 
   static full() {
-    return mix(Team.part(0), Team.part(0));
+    return mix(Team.part(), Team.part());
   }
 
   // Đeo món `id` cho tướng; mảnh gặp mảnh thì ghép luôn. Trả về false nếu không đeo được.
@@ -269,6 +276,7 @@ class Team extends World {
     }
     if (sameTrait(made)) return false;
     u.it[j] = made;
+    this.free += this.augBonus('craft');
     return true;
   }
 
@@ -285,7 +293,29 @@ class Team extends World {
     if (i === j || a?.length !== 1 || b?.length !== 1) return false;
     this.bag[i] = mix(a, b);
     this.bag.splice(j, 1);
+    this.free += this.augBonus('craft');
     return true;
+  }
+
+  // Máy sao chép: size 1 là nhỏ, 2 là lớn. Trả về '' nếu chép được, hoặc lý do không được.
+  whyNoCopy(u, size) {
+    const max = RULES.copyCost[size];
+    if (!this.dups[size - 1]) return 'Hết máy sao chép loại này';
+    if (HEROES[u.k].cost > max) return `Máy sao chép nhỏ chỉ chép được tướng từ 1 đến ${max} vàng`;
+    if (this.maxed(u.k)) return `${HEROES[u.k].name} đã có 3 sao, không cần chép thêm`;
+    if (this.freeBench() < 0 && this.copies(u.k) < 2) return 'Hàng chờ đã đầy, hãy bán bớt một tướng';
+    return '';
+  }
+
+  // Thêm một bản 1 sao của tướng u vào hàng chờ, đủ ba thì ghép sao luôn
+  copyHero(u, size) {
+    const reason = this.whyNoCopy(u, size);
+    if (reason) return reason;
+    this.dups[size - 1]--;
+    const b = this.freeBench();
+    this.units.push(this.fresh({ id: this.uid++, k: u.k, star: 1, b: b < 0 ? 99 : b, x: -1, y: -1 }));
+    this.merge();
+    return '';
   }
 
   // Tháo hết đồ của tướng, tốn một lần tháo
@@ -322,13 +352,19 @@ class Team extends World {
     const pieces = it.join('');
     const piece = c => pieces.split(c).length - 1;
     const has = c => it.filter(x => x === c).length;
+    const stars = aug('star') && Math.min(0.42, aug('star') * this.field.filter(v => v.star > 2).length);
+    const guard = h.hp ? aug('guard') : 0;
     return {
       dmg:
         h.dmg *
         STAR[u.star] *
         TV.viet[T.viet] *
         (is('dausi') ? TV.dausi[T.dausi] : 1) *
-        (1 + aug('dmg') + (this.phase === 'fight' && this.time > 15 ? aug('late') : 0)) *
+        (1 +
+          aug('dmg') +
+          stars +
+          (h.hp ? 0 : aug('back')) +
+          (this.phase === 'fight' && this.time > 15 ? aug('late') : 0)) *
         (is('phudong') && this.phase === 'fight' ? 1 + Math.min(0.6, ((this.time / 4) | 0) * 0.06) : 1) *
         (1 + 0.15 * piece('k') + 0.35 * has('kk') + 0.2 * has('nm')),
       cd:
@@ -344,8 +380,8 @@ class Team extends World {
       hp: h.hp
         ? Math.round(h.hp * STARHP[u.star] * TV.dodon[T.dodon] * (1 + 0.2 * piece('d') + aug('hp')))
         : 0,
-      ar: (h.ar || 0) + 30 * piece('a') + 12 * has('am') * (u.held || 0),
-      mr: (h.mr || 0) + 30 * piece('m') + 12 * has('am') * (u.held || 0),
+      ar: (h.ar || 0) + guard + 30 * piece('a') + 12 * has('am') * (u.held || 0),
+      mr: (h.mr || 0) + guard + 30 * piece('m') + 12 * has('am') * (u.held || 0),
       regen: 0.04 * has('dd') + 0.025 * has('mm') + TV.thansu[T.thansu] + aug('regen'),
       crit: (is('satthu') ? TV.satthu[T.satthu] : 0) + 0.12 * piece('n') + 0.3 * has('nn'),
       block: h.hp ? h.block + RULES.block[u.star] + 2 * has('ad') : 0,

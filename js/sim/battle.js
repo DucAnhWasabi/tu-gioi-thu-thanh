@@ -40,7 +40,10 @@ class Battle extends Team {
       }
       at += 0.8;
     }
-    const gifts = this.def.l || 0;
+    const more = this.augBonus('orbs') + (this.enc === 'lehoi' ? 2 : 0);
+    const gifts = this.def.l ? this.def.l + more : 0;
+    for (; queue.length < gifts; at += 0.9)
+      queue.push({ k: 'ruong', at, lane: queue.length % this.paths.length });
     for (let i = 0; i < gifts; i++)
       queue[queue.length - 1 - Math.floor((i * queue.length) / gifts)].loot = i < (this.def.it || 0) ? 2 : 1;
     if (this.st > 1) {
@@ -48,7 +51,6 @@ class Battle extends Team {
       queue.forEach((q, i) => {
         const boss = FOES[q.k].boss;
         if (i % every === every - 1 && !boss && !q.loot) q.elite = 1;
-        if (boss && this.def.t === 'boss') q.loot = 2;
       });
     }
     return queue;
@@ -228,8 +230,10 @@ class Battle extends Team {
 
   // Hút máu; tướng bắn xa không có máu thì hồi cho tướng đỡ đòn yếu nhất.
   lifesteal(src, items, real) {
-    if (!items.length) return;
-    const rate = 0.12 * items.filter(x => x === 'km').length + 0.08 * items.filter(x => x === 'nm').length;
+    const vamp = src ? this.augBonus('vamp') : 0;
+    if (!items.length && !vamp) return;
+    const rate =
+      vamp + 0.12 * items.filter(x => x === 'km').length + 0.08 * items.filter(x => x === 'nm').length;
     if (!rate) return;
     const to = src.hp > 0 ? src : this.tanks().sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
     if (to) this.heal(to, real * rate, src);
@@ -241,6 +245,7 @@ class Battle extends Team {
     f.dead = 1;
     this.kills++;
     if (items.includes('bn') && src.S) src.mana += src.S.mana * 0.2;
+    if (src?.S) src.mana += src.S.mana * this.augBonus('killMana');
 
     const boom = TV.ulinh[this.T.ulinh];
     if (boom) {
@@ -254,7 +259,7 @@ class Battle extends Team {
     if (f.loot) this.drop(f);
     if (this.augBonus('loot')) {
       if (f.elite) this.bounty(f);
-      if (f.e.boss) this.gain('item', Team.part(0));
+      if (f.e.boss) this.bounty(f, 6);
     }
     if (this.T.samac && this.kills % TV.samac[this.T.samac] === 0) this.bounty(f);
   }
@@ -528,7 +533,7 @@ class Battle extends Team {
 
   // Quái lọt vào thành
   leak(f) {
-    const n = f.e.leak * (f.elite ? 2 : 1);
+    const n = f.e.leak * (f.elite ? 2 : 1) * (1 + this.augBonus('leak'));
     f.dead = 1;
     this.hp = Math.max(0, this.hp - n);
     this.fx.push({ t: 'leak', x: f.x, y: f.y, n });

@@ -42,10 +42,10 @@ giong({ stats, fx, area }) {
 - 40 tướng, 17 hệ, 22 loại quái, trong đó có 6 trùm
 - 9 bối cảnh và 9 kiểu đường đi, đổi ngẫu nhiên mỗi giai đoạn
 - Vàng lợi tức, vàng theo chuỗi, vòng đi chợ, Kỳ ngộ đầu ván
-- 50 Lõi nâng cấp, trong đó 15 lõi đổi hẳn kỹ năng của một tướng
+- 67 Lõi nâng cấp, trong đó 15 lõi đổi hẳn kỹ năng của một tướng
 - Trang bị ghép từ hai mảnh, có gợi ý món hợp cho từng tướng
 - Ba loại sát thương, chọn mục tiêu cho từng tướng, bảng thống kê trong trận
-- Bể tướng có hạn, quả cầu phần thưởng rơi ra ở vòng thưởng để người chơi nhặt
+- Bể tướng có hạn, quả cầu phần thưởng rơi ra ở vòng thưởng để người chơi nhặt, máy sao chép tướng
 - Ba mức khó, chế độ vô tận và lưu ván trên trình duyệt
 
 | Chuẩn bị đội hình | Trong trận |

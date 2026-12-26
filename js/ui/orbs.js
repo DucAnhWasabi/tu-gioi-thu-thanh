@@ -6,6 +6,7 @@ const ORB_COLORS = {
   gold: ['#ffb52e', '#ffe27a'],
   hero: ['#3f8cff', '#a8dcff'],
   item: ['#a63cf0', '#eab4ff'],
+  dup: ['#1fae8f', '#a8ffe6'],
 }; // [màu, sáng]
 
 let pointer = null; // vị trí con trỏ gần nhất, để quả cầu rơi trúng con trỏ cũng nhặt được
@@ -78,7 +79,8 @@ function drawPrize({ x, y, type, v }, left) {
   const top = Math.round(y - 12 - (1 - left) * 18);
   ctx.globalAlpha = Math.min(1, left * 3);
   if (type === 'hero') ctx.drawImage(SPR[v], x - 12, top - 12);
-  else if (type === 'item') ctx.drawImage(ICO[v], x - 7, top - 7);
+  else if (type === 'item' || type === 'dup')
+    ctx.drawImage(ICO[type === 'dup' ? 'dup' + v : v], x - 7, top - 7);
   else {
     ctx.drawImage(GIFT_IMG[type], x - 13, top - 6);
     digits('+' + v, x + 6, top - 3, '#ffcf5a');

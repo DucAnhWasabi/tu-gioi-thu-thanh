@@ -75,7 +75,8 @@ function takeMarketPick() {
   marketPick = -1;
   selected = null;
   sfx('star');
-  toast(`Nhận ${[HEROES[pick.k].name, ...pick.gift.map(giftText)].join(', ')}`);
+  const again = game.phase === 'market' && lastPhase === 'market' ? '. Chọn thêm một tướng nữa' : '';
+  toast(`Nhận ${[HEROES[pick.k].name, ...pick.gift.map(giftText)].join(', ')}${again}`);
   lastPhase = game.phase;
   commit();
 }
@@ -87,6 +88,16 @@ function strip(u) {
   if (!game.strip(u)) return refuse('Hết kìm tháo đồ. Vượt vòng thưởng để nhận thêm');
   toast('Đã tháo trang bị về túi');
   sfx('sell');
+  keep();
+}
+
+// Dùng máy sao chép lên tướng u
+function copyHero(u, size) {
+  const reason = game.copyHero(u, size);
+  if (reason) return refuse(reason);
+  toast(`Đã chép thêm một bản ${HEROES[u.k].name}`);
+  sfx('buy');
+  if (selected && !game.units.includes(selected)) selected = null; // vừa ghép vào tướng khác
   keep();
 }
 

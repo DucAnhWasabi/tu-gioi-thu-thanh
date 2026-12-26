@@ -17,9 +17,12 @@ const damageLabel = (type, n = '') =>
 
 const augIcon = aug => (aug.hero ? URLS[aug.hero] : ICOURL[aug.ic]);
 
+const DUP_NAME = ['', 'Máy sao chép nhỏ', 'Máy sao chép lớn'];
+
 const giftText = ([type, v]) => {
   if (type === 'item') return ITEMS[v].name;
   if (type === 'hero') return HEROES[v].name;
+  if (type === 'dup') return DUP_NAME[v];
   return `${v} ${GIFT[type][0]}`;
 };
 

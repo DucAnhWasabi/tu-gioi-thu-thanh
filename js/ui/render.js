@@ -132,6 +132,7 @@ function drawMarketHero({ k, gift }, picked, x, y) {
   gift.forEach(([type, v], j) => {
     const top = y - 24 + j * 13;
     if (type === 'item') ctx.drawImage(ICO[v], x + 5, top);
+    else if (type === 'dup') ctx.drawImage(ICO['dup' + v], x + 5, top);
     else {
       ctx.drawImage(GIFT_IMG[type], x + 5, top);
       digits(v, x + 20, top + 4, '#fff');
@@ -185,7 +186,7 @@ function drawHero(u) {
     rect('#6fe06a', x + 3, y - 6, Math.round((18 * u.hp) / u.max), 2);
     if (u.sh > 0) rect('#d5fbff', x + 3, y - 6, Math.min(18, Math.round((18 * u.sh) / u.max)), 1);
   }
-  if (fits(u.k, game.bag[selectedItem])) drawFitArrow(x + 8, y - 11 + Math.round(Math.sin(clock * 7) * 1.5));
+  if (suits(u)) drawFitArrow(x + 8, y - 11 + Math.round(Math.sin(clock * 7) * 1.5));
   if (game.up(u.k)) drawCoreMark(x + 20, y - 2 + Math.round(Math.sin(clock * 3)));
   if (u.hard > 0) outline('#f7d873', x + 1.5, y - 2.5, 21, 24);
   if (fighting && !down) {

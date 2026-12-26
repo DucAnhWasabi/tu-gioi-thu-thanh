@@ -2,9 +2,9 @@
 
 // Mức khó: hp là hệ số máu, atk là sức đánh của quái, elite là cứ mấy quái có một con tinh nhuệ.
 const MODES = {
-  thuong: { name: 'Thường', hp: 1.4, atk: 1.42, elite: 7 },
-  kho: { name: 'Khó', hp: 1.55, atk: 1.52, elite: 5 },
-  acmong: { name: 'Ác mộng', hp: 1.95, atk: 1.85, elite: 4 },
+  thuong: { name: 'Thường', hp: 1.5, atk: 1.42, elite: 7 },
+  kho: { name: 'Khó', hp: 1.67, atk: 1.52, elite: 5 },
+  acmong: { name: 'Ác mộng', hp: 2.1, atk: 1.85, elite: 4 },
 };
 
 const RULES = {
@@ -19,6 +19,8 @@ const RULES = {
   bench: 9,
   items: 3,
   tools: 3,
+  gem: 0.1, // tỉ lệ một mảnh ở vòng thưởng hoặc phiên chợ là ngọc đỏ hay ngọc đen
+  copyCost: [0, 3, 5], // máy sao chép nhỏ và lớn: giá tướng cao nhất chép được
   bossGold: 4,
   block: [0, 0, 1, 2],
   xpNeed: { 2: 2, 3: 6, 4: 10, 5: 20, 6: 34, 7: 48, 8: 66, 9: 80 },

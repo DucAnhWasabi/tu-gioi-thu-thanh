@@ -5,7 +5,7 @@
 // Những gì được ghi vào bản lưu, ngoài danh sách tướng
 const SAVED = [
   ...['mode', 'wave', 'hp', 'gold', 'lvl', 'xp', 'free', 'streak', 'uid', 'kills'],
-  ...['enc', 'tiers', 'augs', 'offer', 'shop', 'market', 'bag', 'tools', 'maps', 'endless', 'eseed'],
+  ...['enc', 'tiers', 'augs', 'offer', 'shop', 'market', 'bag', 'tools', 'dups', 'maps', 'endless', 'eseed'],
 ];
 
 const newGame = mode => ({
@@ -19,6 +19,7 @@ const newGame = mode => ({
   streak: 0, // chuỗi vòng giữ thành không mất máu
   free: 0, // lượt đổi tướng miễn phí
   tools: RULES.tools, // số lần tháo trang bị
+  dups: [0, 0], // máy sao chép tướng: nhỏ, lớn
   bag: [], // trang bị chưa đeo
   units: [], // tướng, cả trên sân (b < 0) lẫn hàng chờ (b >= 0)
   shop: [],
@@ -108,7 +109,7 @@ class Game extends Battle {
       ...this.save(),
       endless: true,
       wave: LAST,
-      hp: RULES.hp,
+      hp: this.maxHp,
       hpWin: this.hp,
       market: null,
       offer: null,
@@ -136,7 +137,7 @@ class Game extends Battle {
     const old = this.st;
     if (this.def.t !== 'farm') this.streak = this.hp >= this.hp0 ? this.streak + 1 : 0;
     else if (this.hp < this.hp0) this.streak = 0;
-    if (this.def.it > 1) this.gain('tool', 1);
+    if (this.def.it > 2) this.gain('tool', 1);
     this.wave++;
     if (this.wave >= LAST && !this.endless) {
       this.phase = 'won';
@@ -172,6 +173,10 @@ class Game extends Battle {
     return Math.min(this.maxInterest, (this.gold / 10) | 0);
   }
 
+  get maxHp() {
+    return RULES.hp + (this.enc === 'thanhluy' ? 5 : 0);
+  }
+
   // ---- quà và phiên chợ
   // Chỉ lấy tướng còn trong bể; bể hết sạch loại đang tìm thì đành lấy ngoài bể
   randomHero(test) {
@@ -184,18 +189,30 @@ class Game extends Battle {
   reward(list = []) {
     for (const [t, v] of list) {
       const costsV = k => HEROES[k].cost === v;
-      if (t === 'part') this.gain('item', Team.part(0));
+      if (t === 'part') this.gain('item', Team.part());
       else if (t === 'full') this.gain('item', Team.full());
-      else if (t === 'gem') this.gain('item', randomOf('re'));
       else if (t === 'emblem') this.gain('item', randomOf(EMBS));
       else if (t === 'crest') this.gainCrest();
-      else if (t === 'heal') this.hp = Math.min(RULES.hp, this.hp + v);
+      else if (t === 'heal') this.hp = Math.min(this.maxHp, this.hp + v);
+      else if (t === 'wall') this.hp += v;
+      else if (t === 'streak') this.streak = Math.max(this.streak, v);
+      else if (t === 'star3') this.gainStar3(costsV);
       else if (t === 'cost') this.gain('hero', this.randomHero(costsV));
       else if (t === 'up') {
         const k = this.randomHero(h => costsV(h) && this.left(h) > 2);
         for (let i = 0; i < 3; i++) this.gain('hero', k);
       } else this.gain(t, v);
     }
+  }
+
+  // Một tướng đã lên 3 sao, ưu tiên tướng chưa có trong đội
+  gainStar3(test) {
+    const fresh = this.randomHero(k => test(k) && !this.units.some(u => u.k === k));
+    const k = fresh || this.randomHero(test);
+    const b = this.freeBench();
+    if (b < 0) return this.gain('gold', HEROES[k].cost * 9);
+    this.units.push(this.fresh({ id: this.uid++, k, star: 3, b, x: -1, y: -1 }));
+    this.got.push(['hero', k]);
   }
 
   // Ấn của hệ đang có nhiều tướng nhất, kèm một tướng hệ đó
@@ -212,7 +229,7 @@ class Game extends Battle {
     );
   }
 
-  // Nhận một món: hero, gold, xp, free (lượt đổi), item, tool. Hết chỗ thì tướng đổi thành vàng.
+  // Nhận một món: hero, gold, xp, free (lượt đổi), item, tool, dup (máy sao chép, 1 nhỏ, 2 lớn). Hết chỗ thì tướng đổi thành vàng.
   gain(t, v) {
     if (t === 'hero') {
       const b = this.freeBench();
@@ -229,15 +246,15 @@ class Game extends Battle {
     if (t === 'free') this.free += v;
     if (t === 'item') this.bag.push(v);
     if (t === 'tool') this.tools += v;
+    if (t === 'dup') this.dups[v - 1]++;
     this.got.push([t, v]);
     return [t, v];
   }
 
-  // Quà rơi từ quái: loot 2 luôn ra trang bị, loot 1 ra ngẫu nhiên.
-  // Vòng thưởng thì quà nằm trong quả cầu, người chơi phải nhặt; trùm thì vào túi luôn.
+  // Quà rơi từ quái ở vòng thưởng, nằm trong quả cầu, người chơi phải nhặt.
+  // Hồ Tinh luôn mang máy sao chép, loot 2 luôn ra trang bị, loot 1 ra ngẫu nhiên.
   drop(f) {
     const [t, v] = this.rollLoot(f);
-    if (this.def.t !== 'farm') return this.take(t, v, f);
     const near = (at, max) => Math.max(0.3, Math.min(max - 1.3, at + Math.random() * 1.6 - 0.8));
     const [x, y] = [near(f.x, COLS), near(f.y, ROWS)];
     this.orbs.push({ t, v, hero: t === 'hero' ? v : null, x, y, fromX: f.x, fromY: f.y, age: 0 });
@@ -263,14 +280,20 @@ class Game extends Battle {
   rollLoot(f) {
     const st = Math.min(4, this.st);
     const q = Math.random();
-    if (f.loot > 1) return ['item', Team.part(f.e.boss ? 0.25 : 0.1)];
-    if (q < 0.1) return ['item', Team.part()];
-    if (q < 0.58) return ['gold', 1 + st + ((Math.random() * 2) | 0)];
+    if (f.e.boss) return ['dup', this.dupSize()];
+    if (f.loot > 1) return ['item', Team.part(RULES.gem)];
+    if (q < 0.06) return ['dup', this.dupSize()];
+    if (q < 0.55) return ['gold', 2 + st + ((Math.random() * 2) | 0)];
     const max = st < 2 ? 1 + (Math.random() < 0.4) : st + 1;
     return ['hero', this.randomHero(k => HEROES[k].cost <= max && HEROES[k].cost >= st - 1)];
   }
 
-  // Phiên chợ: 8 tướng giá khác nhau, mỗi tướng kèm quà; tướng rẻ thì quà nhiều hơn. Chỉ được chọn một.
+  // Máy lớn chỉ có từ giai đoạn 3
+  dupSize() {
+    return this.st > 2 && Math.random() < 0.45 ? 2 : 1;
+  }
+
+  // Phiên chợ: 8 tướng giá khác nhau, một tướng kèm máy sao chép, còn lại kèm mảnh; tướng rẻ thì quà nhiều hơn. Chỉ được chọn một.
   openMarket() {
     const st = Math.min(4, this.st);
     const costs = { 2: [1, 1, 2, 2, 2, 3, 3, 3], 3: [1, 2, 2, 3, 3, 3, 4, 4], 4: [2, 3, 3, 4, 4, 4, 5, 5] }[
@@ -301,7 +324,7 @@ class Game extends Battle {
       .sort(() => Math.random() - 0.5)
       .map((k, i) => ({
         k,
-        gift: [['item', i < 1 ? randomOf('re') : Team.part()], ...extra(HEROES[k].cost)],
+        gift: [i < 1 ? ['dup', this.dupSize()] : ['item', Team.part(RULES.gem)], ...extra(HEROES[k].cost)],
       }));
   }
 
@@ -312,6 +335,11 @@ class Game extends Battle {
     if (this.freeBench() < 0 && this.copies(m.k) < 2) return false;
     this.gain('hero', m.k);
     for (const x of m.gift) this.gain(...x);
+    // chợ đêm: phiên chợ có 8 tướng, còn đủ 8 nghĩa là đây mới là lượt chọn đầu
+    if (this.enc === 'chodem' && this.market.length > 7) {
+      this.market.splice(i, 1);
+      return true;
+    }
     this.market = null;
     this.wave++;
     this.enter();
@@ -331,13 +359,40 @@ class Game extends Battle {
   stage() {
     if (this.enc === 'phucap') this.gain('gold', 5 + ((Math.random() * 6) | 0));
     if (this.enc === 'vedoi') this.gain('free', 5);
+    if (this.enc === 'quamua') this.seasonGift();
+    if (this.enc === 'trung' && this.st === 3)
+      this.reward([
+        ['cost', 4],
+        ['dup', 2],
+        ['gold', 10],
+      ]);
+    if (this.augBonus('epoch')) {
+      this.gain('xp', 6);
+      this.gain('free', 3);
+    }
+  }
+
+  seasonGift() {
+    const st = Math.min(4, this.st);
+    const gifts = [
+      ['gold', 5 + st * 2],
+      ['xp', 4 + st * 2],
+      ['cost', Math.min(5, st + 1)],
+      ['dup', this.dupSize()],
+    ];
+    this.reward([randomOf(gifts)]);
   }
 
   // ---- lõi nâng cấp
+  // Các vòng được chọn lõi trong ván này
+  get augRounds() {
+    return AUG_ROUNDS_BY[this.enc] || AUG_ROUNDS;
+  }
+
   // Tới 2-2, 3-2, 4-2 (và x-2 ở vô tận) thì mời chọn một trong ba lõi.
   ask() {
     const due =
-      AUG_ROUNDS.filter(r => ROUNDS.findIndex(x => x.r === r) <= this.wave).length +
+      this.augRounds.filter(r => ROUNDS.findIndex(x => x.r === r) <= this.wave).length +
       (this.endless ? Math.max(0, Math.floor((this.wave - LAST - 1) / 7) + 1) : 0);
     if (this.offer || this.augs.length >= due) return;
     const t = this.tiers[this.augs.length] || 2 + ((Math.random() * 2) | 0);
@@ -363,7 +418,7 @@ class Game extends Battle {
         !AUGS[a].hero &&
         !this.augs.includes(a) &&
         !not.includes(a) &&
-        !(AUGS[a].now?.[0][0] === 'heal' && this.hp > RULES.hp - 4) &&
+        !(AUGS[a].now?.[0][0] === 'heal' && this.hp > this.maxHp - 4) &&
         !(AUGS[a].eco && not.filter(b => AUGS[b]?.eco).length > 1),
     );
     return randomOf(ok);

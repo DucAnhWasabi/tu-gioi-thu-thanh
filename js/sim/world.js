@@ -60,7 +60,7 @@ class World {
       if (FOES[k].boss) return [k, count + (st > 7 && t === 'boss' ? 1 : 0), gap];
       return [k, Math.round(count * crowd), gap / crowd];
     });
-    if (t === 'farm') Object.assign(round, { l: 8, it: 4 });
+    if (t === 'farm') Object.assign(round, { l: 13, it: 8 });
     return round;
   }
 

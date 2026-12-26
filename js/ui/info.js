@@ -14,6 +14,7 @@ function infoHtml() {
   if (hover?.t) return traitHtml(hover.t);
   if (hover?.k) return heroHtml(hover.k);
   if (selectedItem === 'tool') return toolHtml();
+  if (dupSize(selectedItem)) return dupHtml(dupSize(selectedItem));
   if (selectedItem !== -1) return itemHtml(game.bag[selectedItem]);
   if (selected) return heroHtml(selected.k, selected);
   if (game.phase === 'market') return marketHtml();
@@ -92,6 +93,12 @@ function aimHtml(u) {
 // Món hoặc mảnh x có nằm trong ba món đề xuất của tướng k không
 const fits = (k, x) => x && REC[k].some(y => y === x || (x.length === 1 && y.includes(x)));
 
+// Tướng u có dùng được món đang chọn trong túi không, để hiện mũi tên xanh
+function suits(u) {
+  const size = dupSize(selectedItem);
+  return size ? !game.whyNoCopy(u, size) : fits(u.k, game.bag[selectedItem]);
+}
+
 const REC_LABEL = { worn1: ', đang mang', have: ', có trong túi', can: ', ghép được ngay' };
 
 function recommendState(item, u) {
@@ -124,6 +131,12 @@ function whoFits(x) {
 }
 
 // ---- trang bị trong túi
+// Ô 'dup1', 'dup2' trong túi là máy sao chép nhỏ, lớn; ô khác trả về 0
+const dupSize = item => (item === 'dup1' ? 1 : item === 'dup2' ? 2 : 0);
+
+const dupHtml = size =>
+  `<h3>${DUP_NAME[size]}, còn ${game.dups[size - 1]}</h3><p>Chạm hoặc kéo vào một tướng để nhận thêm một bản 1 sao của tướng đó. Chép được tướng từ 1 đến ${RULES.copyCost[size]} vàng. Đủ ba bản thì tự ghép sao.</p>`;
+
 const toolHtml = () =>
   `<h3>Kìm tháo đồ, còn ${game.tools}</h3><p>Chạm hoặc kéo vào một tướng để tháo hết trang bị của tướng đó về túi. Vượt vòng thưởng 1-3, 2-7, 3-7 được thêm 1 cái.</p>`;
 
@@ -161,13 +174,13 @@ const foeHtml = (k, n, note = '') =>
 function marketHtml() {
   const pick = game.market[marketPick];
   if (!pick)
-    return `<h3>${game.def.r} Vòng đi chợ</h3><p>Chọn một tướng miễn phí đang xoay trên bàn. Tướng nào cũng kèm một mảnh, trong đó có một viên ngọc. Tướng rẻ có thêm quà.</p>`;
+    return `<h3>${game.def.r} Vòng đi chợ</h3><p>Chọn một tướng miễn phí đang xoay trên bàn. Một tướng kèm máy sao chép, các tướng khác kèm một mảnh trang bị, trong đó 10% là ngọc. Tướng rẻ có thêm quà.${game.enc === 'chodem' ? ` Chợ đêm: còn được chọn ${game.market.length - 6} tướng.` : ''}</p>`;
   return `${heroHtml(pick.k)}<p style="color:var(--gold)">Tặng kèm ${pick.gift.map(giftText).join(', ')}.</p>`;
 }
 
 function fightHtml() {
   if (game.looting)
-    return '<h3>Hết quái</h3><p>Rê chuột hoặc chạm vào quả cầu để nhặt. Quả vàng là tiền, quả xanh là tướng, quả tím là trang bị.</p>';
+    return '<h3>Hết quái</h3><p>Rê chuột hoặc chạm vào quả cầu để nhặt. Quả vàng là tiền, quả xanh là tướng, quả tím là trang bị, quả lục là máy sao chép.</p>';
   const left = [...game.queue, ...game.foes];
   const count = {};
   for (const f of left) count[f.k] = (count[f.k] || 0) + 1;
