@@ -1,6 +1,6 @@
-{
+loadSprites().then(() => {
 const $ = id => document.getElementById(id), KEY = 'tugioi.save';
-const URLS = {}; for (const k in SPR) URLS[k] = SPR[k].toDataURL();
+const URLS = Object.fromEntries(SPRITE_IDS.map(k => [k, spritePath(k)])); // ảnh trong HTML
 const icon = (w, h, f) => sprite(w, h, f).toDataURL();
 const COIN = icon(12, 12, t => { t.e(5.5, 5.5, 4, 4, '#f2c14e'); t.r(5, 3, 2, 5, '#fff0a8'); });
 // Khung và nền đổi màu theo bối cảnh đang chơi
@@ -382,4 +382,4 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => ({ save: saved, playing, best }));
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
 window.__game = () => G;
-}
+}).catch(e => { console.error(e); document.body.textContent = e.message; });
