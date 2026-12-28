@@ -2,8 +2,8 @@
 
 // Mức khó: hp là hệ số máu, atk là sức đánh của quái, elite là cứ mấy quái có một con tinh nhuệ.
 const MODES = {
-  thuong: { name: 'Thường', hp: 1.5, atk: 1.42, elite: 7 },
-  kho: { name: 'Khó', hp: 1.67, atk: 1.52, elite: 5 },
+  thuong: { name: 'Thường', hp: 1.34, atk: 1.42, elite: 7 },
+  kho: { name: 'Khó', hp: 1.57, atk: 1.52, elite: 5 },
   acmong: { name: 'Ác mộng', hp: 2.1, atk: 1.85, elite: 4 },
 };
 

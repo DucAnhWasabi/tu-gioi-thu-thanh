@@ -100,7 +100,11 @@ class Game extends Battle {
         bag: Array.from({ length: (s.wave * 0.75) | 0 }, () => Team.part()),
       };
     if (s?.v === 3) s = { ...s, v: 4, enc: null, tiers: null, augs: [], offer: null, market: null };
-    return s?.v === 4 ? s : null;
+    if (s?.v !== 4) return null;
+    // đường đi đã bỏ từ bản trước: đổi sang một đường khác
+    const maps = [];
+    for (const m of s.maps) maps.push(m.ly in LAYOUTS ? m : { ...World.nextMap(maps), th: m.th, bs: m.bs });
+    return { ...s, maps };
   }
 
   // Bản lưu để đi tiếp vào vô tận: thành hồi đầy máu, nhận thu nhập như mọi vòng

@@ -1,33 +1,49 @@
 // Cho máy tự chơi để cân bằng: node test/bot.js [số ván] [thuong|kho|acmong]
 // GIỎI: thử nhiều đội hình bằng mô phỏng rồi chọn cái tốt nhất. BỪA: mua và đặt ngẫu nhiên.
 const { RULES_CODE, load } = require('../tools/lib');
-const { AUGS, EMB, SLOT, Game, HEROES, ROUNDS, TRAITS, COLS, ROWS, LAYOUTS, THEMES, MODES, mix, RULES } =
-  load(
-    RULES_CODE,
-    [
-      'AUGS',
-      'EMB',
-      'SLOT',
-      'Game',
-      'HEROES',
-      'ROUNDS',
-      'TRAITS',
-      'COLS',
-      'ROWS',
-      'LAYOUTS',
-      'THEMES',
-      'MODES',
-      'mix',
-      'RULES',
-    ],
-    { structuredClone },
-  );
+const {
+  AUGS,
+  EMB,
+  SLOT,
+  Game,
+  World,
+  HEROES,
+  ROUNDS,
+  TRAITS,
+  COLS,
+  ROWS,
+  LAYOUTS,
+  THEMES,
+  MODES,
+  mix,
+  RULES,
+} = load(
+  RULES_CODE,
+  [
+    'AUGS',
+    'EMB',
+    'SLOT',
+    'Game',
+    'World',
+    'HEROES',
+    'ROUNDS',
+    'TRAITS',
+    'COLS',
+    'ROWS',
+    'LAYOUTS',
+    'THEMES',
+    'MODES',
+    'mix',
+    'RULES',
+  ],
+  { structuredClone },
+);
 const N = +process.argv[2] || 6;
 const mode = process.argv[3] || 'thuong';
 if (process.env.HP) MODES[mode].hp = +process.env.HP;
 const pts = new Map();
 const P = g => {
-  const k = g.map.ly;
+  const k = [g.map.ly, g.map.fx, g.map.fy].join();
   if (!pts.has(k)) {
     const a = [];
     g.paths.forEach((p, lane) => {
@@ -378,7 +394,7 @@ function play(smart) {
   }
   return { won: g.phase === 'won', rec, use, hp: g.hp, g };
 }
-module.exports = { Game, play, LAYOUTS, THEMES };
+module.exports = { COLS, ROWS, Game, World, play, LAYOUTS, THEMES };
 if (require.main === module)
   for (const smart of process.env.ONLY ? [+process.env.ONLY] : [1, 0]) {
     const t0 = Date.now();

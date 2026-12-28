@@ -115,37 +115,57 @@ for (const [type, [, src]] of Object.entries(GIFT)) {
   GIFT_IMG[type].src = src;
 }
 
-// Khung và nền đổi màu theo bối cảnh đang chơi: đặt các biến CSS --bg, --frame, --btn...
-let skinColor = '';
-function skin(color) {
-  if (color === skinColor) return;
-  skinColor = color;
-  const dark = k => blend(color, '#10121e', k); // k càng lớn càng tối
-  const bg = dark(0.8);
-  const deep = dark(0.89);
-  const line = dark(0.52);
-  const colors = {
-    bg,
-    deep,
-    mid: dark(0.73),
-    panelc: dark(0.6),
-    line,
+// Chất liệu giao diện của từng bối cảnh: mặt bảng (wall, base), viền (rim), kim loại (metal), nút bấm (btn).
+const SKIN = {
+  viet: { wall: 'plank', base: '#4b2f20', rim: '#8a5a34', metal: '#e0a846', btn: '#7a4c2a' },
+  trung: { wall: 'brick', base: '#323a50', rim: '#66718c', metal: '#c9a45a', btn: '#465a8c' },
+  samac: { wall: 'brick', base: '#57391f', rim: '#a87440', metal: '#f0b84a', btn: '#8c5a2c' },
+  tuonglai: { wall: 'plate', base: '#2a2648', rim: '#5c5490', metal: '#9ab0dc', btn: '#5a3f94' },
+  halong: { wall: 'lacquer', base: '#17403f', rim: '#a24a34', metal: '#e6b04e', btn: '#23706a' },
+  tuyet: { wall: 'ice', base: '#263f5e', rim: '#7ea6cc', metal: '#d4e6f6', btn: '#3a6a9c' },
+  lua: { wall: 'basalt', base: '#35232a', rim: '#6c4450', metal: '#d8743c', btn: '#7a3630' },
+  nam: { wall: 'plank', base: '#382a50', rim: '#7558a0', metal: '#7fd8b4', btn: '#5c4490' },
+  may: { wall: 'lacquer', base: '#5a2226', rim: '#b8443a', metal: '#ffd678', btn: '#94382f' },
+};
+const mapImage = (th, name) => `url("${new URL(`assets/maps/${th}/${name}.png`, document.baseURI)}")`;
+const HOME_THEME = { thuy: 'halong', ulinh: 'nam' }; // hai giới không có bản đồ trùng tên
+
+// Đổi chất liệu theo bối cảnh đang chơi: đặt các biến CSS --wall, --frame, --btn...
+let skinTheme = '';
+function skin(th) {
+  if (th === skinTheme) return;
+  skinTheme = th;
+  const s = SKIN[th];
+  const { color } = THEMES[th];
+  const values = {
+    bg: shade(s.base, -0.6),
+    deep: shade(s.base, -0.55),
+    mid: shade(s.base, -0.2),
+    panelc: shade(s.base, 0.1),
+    line: blend(s.base, s.rim, 0.7),
+    metal: s.metal,
     w: color,
-    dim: blend(blend(color, '#ffffff', 0.72), '#e8dcc8', 0.35),
+    dim: blend(blend(color, '#ffffff', 0.72), '#e8dcc8', 0.5),
+    veil: shade(s.base, -0.72) + 'c8',
+    shade: shade(s.base, -0.45) + 'd0',
+    ground: mapImage(th, 'co'),
+    road: mapImage(th, 'duong'),
   };
   const images = {
-    frame: frame(dark(0.85), color),
-    panel: panel(dark(0.76), dark(0.5), dark(0.86)),
-    slot: well(deep, line, dark(0.35)),
-    pick: well(dark(0.6), '#ffcf5a', '#fff0a8'),
-    rare: well(dark(0.68), '#e0a040', '#ffd97a'),
-    btn: button(dark(0.2), dark(0.52), dark(0.74)),
+    wall: wall(s.wall, s.base, color),
+    frame: frame(s, color),
+    panel: panel(s),
+    slot: well(shade(s.base, -0.5), values.line, shade(s.rim, 0.1)),
+    pick: well(shade(s.base, 0.1), '#ffcf5a', '#fff0a8'),
+    rare: well(shade(s.base, -0.2), '#e0a040', '#ffd97a'),
+    btn: button(shade(s.btn, 0.4), s.btn, shade(s.btn, -0.5)),
     gold2: button('#fff6c4', '#ffcf5a', '#c07a28'),
     red: button('#ffa090', '#d8453f', '#84222e'),
-    motif: motif(bg, dark(0.76), dark(0.72)),
-    stand: icon(24, 8, t => t.e(11.5, 3.5, 10, 2, dark(0.55))),
   };
   const root = document.documentElement.style;
-  for (const k in colors) root.setProperty('--' + k, colors[k]);
+  for (const k in values) root.setProperty('--' + k, values[k]);
   for (const k in images) root.setProperty('--' + k, `url(${images[k]})`);
 }
+// Nền chân dung của từng giới trong cửa hàng
+for (const id in WORLDS)
+  document.documentElement.style.setProperty('--land-' + id, mapImage(HOME_THEME[id] || id, 'co'));

@@ -31,7 +31,17 @@ const CITADEL = [
         const z = Math.round(w * (0.45 + 0.55 * (i / h) ** 1.6));
         r(68 - z, y + i, z * 2, 1, i < 2 ? RH : RO);
         r((68 + z * 0.35) | 0, y + i, (z * 0.65) | 0, 1, '#96303a');
+        // hàng ngói: sống ngói tối, sống sáng bên trái
+        const spread = 0.45 + 0.55 * (i / h) ** 1.6;
+        for (let k = -w; k <= w; k += 4) {
+          const x = Math.round(68 + k * spread);
+          if (Math.abs(x - 68) >= z - 1) continue;
+          r(x, y + i, 1, 1, k > w * 0.35 ? '#74222f' : '#9c2f34');
+          if (i > 1 && k < 0) r(x + 1, y + i, 1, 1, '#dc5a48');
+        }
+        if (i % 4 === 3) r(68 - z + 2, y + i, z * 2 - 4, 1, '#8a2a34');
       }
+      r(68 - w + 4, y + h + 1, w * 2 - 8, 2, '#5a3a3c');
       m(68 - w - 3, y + h - 4, 5, 2, G);
       m(68 - w - 4, y + h - 7, 2, 4, G);
       r(68 - w, y + h - 1, w * 2, 2, G);
@@ -54,33 +64,56 @@ const CITADEL = [
     ])
       for (let i = 0; i < n; i++)
         (r(68 - n * 3 + i * 6 + 1, y, 4, 6, '#ffe27a'), r(68 - n * 3 + i * 6 + 1, y, 4, 2, '#fff6c8'));
+    // gạch đá: mỗi viên một sắc, mạch tối, cạnh trên sáng; right là phần khuất nắng
+    const rnd = seededRandom(9);
+    const bricks = (x, y, w, h, right) => {
+      for (let b = 0; b < h; b += 5)
+        for (let a = (b / 5) % 2 ? -4 : 0; a < w; a += 8) {
+          const left = Math.max(0, a);
+          const z = Math.min(a + 8, w) - left;
+          if (z < 2) continue;
+          const d = Math.min(5, h - b);
+          const tone = shade(left >= right ? D : S, (rnd() - 0.62) * 0.2);
+          r(x + left, y + b, z, d, tone);
+          r(x + left, y + b, z, 1, shade(tone, 0.22));
+          r(x + left, y + b + d - 1, z, 1, shade(tone, -0.24));
+          r(x + left + z - 1, y + b, 1, d, shade(tone, -0.24));
+        }
+    };
     // tháp canh hai bên
     for (const x of [3, 111]) {
-      r(x + 2, 52, 18, 62, S);
-      r(x + 13, 52, 7, 62, D);
-      r(x, 46, 22, 9, S);
-      r(x + 14, 46, 8, 9, D);
+      bricks(x + 2, 54, 18, 60, 11);
+      bricks(x, 46, 22, 9, 14);
+      r(x + 2, 55, 18, 2, '#6a5462');
       for (let i = 0; i < 4; i++) r(x + i * 6, 42, 4, 5, i > 2 ? D : S);
       r(x + 8, 62, 5, 9, '#3a2440');
       r(x + 8, 62, 5, 3, '#ffb84a');
     }
     // tường thành
-    r(20, 74, 96, 40, S);
-    for (let i = 0; i < 9; i++) r(23 + i * 11, 69, 7, 6, S);
-    r(20, 80, 96, 2, D);
-    r(20, 106, 96, 8, D);
-    for (let y = 0; y < 5; y++)
-      for (let i = 0; i < 9; i++) {
-        const x = 22 + i * 11 + (y % 2) * 5;
-        if (x < 50 || x > 80) r(x, 85 + y * 5, 6, 1, D);
-      }
+    bricks(20, 74, 96, 40, 96);
+    for (let i = 0; i < 9; i++) {
+      r(23 + i * 11, 69, 7, 6, S);
+      r(28 + i * 11, 70, 2, 5, D);
+    }
+    r(20, 80, 96, 1, '#f0e2c4');
+    r(20, 81, 96, 1, '#7c6470');
+    bricks(20, 107, 96, 7, 0);
+    // rêu bám chân thành
+    for (let i = 0; i < 46; i++) {
+      const x = 4 + rnd() * 126;
+      if (x < 46 || x > 88)
+        r(x, 113 - rnd() * rnd() * 14, 1 + rnd() * 4, 1, rnd() < 0.5 ? '#5f9a4a' : '#3f7a48');
+    }
     m(28, 84, 11, 20, '#c8433c');
+    m(29, 86, 1, 17, '#e8685a');
+    m(37, 86, 2, 18, '#96303a');
     m(28, 84, 11, 3, G);
     m(32, 91, 3, 7, G);
     m(28, 104, 5, 2, '#96303a');
     // cổng
     e(67.5, 88, 15, 13, K);
     r(53, 88, 30, 26, K);
+    for (let y = 88; y < 114; y += 5) m(53, y, 4, 1, '#5a4654');
     e(67.5, 90, 11, 11, '#ffd46a');
     r(57, 90, 22, 24, '#ffd46a');
     e(67.5, 95, 7, 9, '#fff3c0');
@@ -94,12 +127,6 @@ const POSTER_SKY = [
   ['#fff0c8', '#bfe0f0', '#74b0ea', '#3f78cc', '#2a4c9c', '#1b2c6c'],
   ['#fff2b8', '#ffd070', '#fb9a4a', '#e2603e', '#a83a4a', '#5e2348'],
   ['#ffe0c8', '#ff9ab8', '#d85cb0', '#8a3aa4', '#4a2482', '#231650'],
-];
-const POSTER_GROUND = [
-  ['#8ed05a', '#5fae48', '#3a7f44', '#1f5140'],
-  ['#a8c27a', '#6f9a6a', '#456c62', '#2a4452'],
-  ['#ffd888', '#eeb260', '#c07e4a', '#74484a'],
-  ['#8a78d8', '#5f50b0', '#41367f', '#261f52'],
 ];
 const QUARTER = Math.PI / 4;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -143,31 +170,23 @@ function poster(canvas, W, H) {
     scene.rnd() * horizon * 0.55,
     scene.rnd() * 6,
   ]);
-  paintVillage(scene);
-  paintCastle(scene);
-  paintPyramids(scene);
-  paintCity(scene);
-  paintField(scene);
+  paintLands(scene);
+  paintScenery(scene);
   paintStoneRoad(scene);
   const flags = paintCitadel(scene);
   paintVignette(scene);
   return animatePoster(canvas.getContext('2d'), base, scene, stars, flags);
 }
 
-// Bầu trời và mặt đất chia bốn hướng tỏa ra từ tòa thành
-function paintSky({ g, W, H, gy, cx }) {
+// Bầu trời chia bốn hướng tỏa ra từ tòa thành
+function paintSky({ g, W, gy, cx }) {
   const radius = Math.hypot(W * 0.45, gy);
-  fillPixels(g, W, H, (x, y) => {
+  fillPixels(g, W, gy, (x, y) => {
     const dither = BAYER[(y & 3) * 4 + (x & 3)];
     const dx = x - cx;
-    const up = y < gy;
-    const dy = up ? gy - y + 8 : y - gy + 8;
-    const angle = (Math.PI - Math.atan2(dy, dx * (up ? 1 : 0.5))) / QUARTER;
+    const dy = gy - y + 8;
+    const angle = (Math.PI - Math.atan2(dy, dx)) / QUARTER;
     const world = clamp(Math.floor(angle + (dither - 0.5) * 0.05), 0, 3);
-    if (!up) {
-      const depth = ((y - gy) / (H - gy)) * 3.6;
-      return POSTER_GROUND[world][clamp(Math.floor(depth + dither - 0.5), 0, 3)];
-    }
     // vạch sáng ở ranh giới hai giới
     const border = Math.round(angle);
     const away = Math.hypot(dx, dy);
@@ -186,90 +205,110 @@ function paintHill({ r, gy }, centerX, h, spread, light, dark) {
   }
 }
 
-// Núi đá vôi và nhà sàn
-function paintVillage(scene) {
-  const { r, gy, w, u } = scene;
-  paintHill(scene, w * 0.95, 40 * u, 17 * u, '#5aa884', '#3f8f78');
-  paintHill(scene, w * 0.2, 74 * u, 20 * u, '#3f9078', '#2c7068');
-  paintHill(scene, w * 0.62, 56 * u, 17 * u, '#2f7a62', '#205a52');
-  paintHill(scene, -2, 46 * u, 22 * u, '#256a54', '#1a4c46');
-  const x = Math.round(w * 0.42);
-  const y = gy - 20;
-  r(x, y + 8, 20, 8, '#a8623a');
-  r(x + 12, y + 8, 8, 8, '#7c4430');
-  for (let i = 0; i < 9; i++) r(x - 4 + i * 0.6, y + 7 - i, 28 - i * 1.2, 1, i % 3 ? '#e0b050' : '#b98238');
-  r(x - 5, y + 3, 2, 5, '#c8433c');
-  r(x + 23, y + 3, 2, 5, '#c8433c');
-  r(x + 2, y + 16, 2, 5, '#5a3428');
-  r(x + 16, y + 16, 2, 5, '#5a3428');
-  r(x + 6, y + 10, 4, 6, '#ffe27a');
-}
+// Bốn giới dùng chính thành và cảnh vật trên bản đồ. props: [vật, vị trí ngang trong giới, xa chân trời bao nhiêu]
+const POSTER_LANDS = [
+  {
+    th: 'viet',
+    hill: ['#3f9a78', '#2c7a66'],
+    castle: 0.46,
+    props: [
+      ['tre', 0.02, 6],
+      ['tre', 0.2, 2],
+      ['chuoi', 0.9, 8],
+      ['rom', 0.1, 26],
+      ['cay', -0.04, 48],
+    ],
+  },
+  {
+    th: 'trung',
+    hill: ['#6c94c4', '#5478ac'],
+    castle: 0.34,
+    props: [
+      ['thong', -0.14, 3],
+      ['thong', 0.02, 9],
+      ['soi', 0.72, 6],
+      ['xe', 0.1, 34],
+    ],
+  },
+  {
+    th: 'samac',
+    hill: ['#f0b45c', '#d08848'],
+    castle: 0.68,
+    props: [
+      ['co-la', 0.22, 5],
+      ['thapda', 1.1, 6],
+      ['xuongrong', 0.98, 24],
+      ['binh', 0.72, 32],
+    ],
+  },
+  {
+    th: 'tuonglai',
+    hill: ['#6a45a8', '#50328a'],
+    castle: 0.54,
+    props: [
+      ['chao', 0.06, 5],
+      ['tu', 0.98, 8],
+      ['phale', 0.86, 22],
+      ['tramsac', 0.1, 30],
+    ],
+  },
+];
 
-// Lâu đài
-function paintCastle(scene) {
-  const { r, gy, w, u } = scene;
-  const x = Math.round(w * 1.32);
-  const t = (d, h, z) => {
-    r(x + d, gy - h, z, h, '#7f97cc');
-    r(x + d + z * 0.55, gy - h, z * 0.45, h, '#5870ac');
-    for (let i = 0; i < z * 1.3; i++)
-      r(x + d - 1 + i * 0.4, gy - h - i, z + 2 - i * 0.8, 1, i < 2 ? '#e2605a' : '#c2424e');
-    r(x + d + z * 0.35, gy - h + 7, 2, 4, '#ffe27a');
-  };
-  paintHill(scene, w * 1.72, 34 * u, 26 * u, '#6c94c4', '#5478ac');
-  t(-15 * u, 44 * u, 9);
-  t(12 * u, 40 * u, 9);
-  t(-4 * u, 66 * u, 12);
-  r(x - 15 * u, gy - 26 * u, 34 * u, 26 * u, '#8fa6d8');
-  r(x + 4, gy - 26 * u, 19 * u - 4, 26 * u, '#667eb8');
-  for (let i = 0; i < 5; i++) r(x - 15 * u + i * 7 * u, gy - 29 * u, 4 * u, 4, '#8fa6d8');
-}
-
-// Kim tự tháp
-function paintPyramids({ r, gy, w, u }) {
-  for (const [d, h] of [
-    [2.98, 40],
-    [2.62, 58],
-    [2.28, 30],
-  ])
-    for (let y = 0; y < h * u; y++) {
-      const x = Math.round(w * d);
-      const z = y * 0.95;
-      r(x - z, gy - h * u + y, z + 1, 1, y % 7 ? '#ffc766' : '#f0ac50');
-      r(x, gy - h * u + y, z, 1, y % 7 ? '#c4643e' : '#a84e38');
+// Mặt đất mỗi giới lát bằng nền bản đồ của giới đó, càng gần càng tối
+function paintLands({ g, W, H, gy, cx }) {
+  const edge = [
+    [0, gy],
+    [0, gy + cx * 0.5],
+    [cx, H * 3],
+    [W, gy + cx * 0.5],
+    [W, gy],
+  ];
+  POSTER_LANDS.forEach(({ th }, i) => {
+    g.save();
+    g.beginPath();
+    g.moveTo(cx, gy);
+    g.lineTo(...edge[i]);
+    if (i === 1 || i === 2) g.lineTo(i === 1 ? 0 : W, H * 3);
+    g.lineTo(...edge[i + 1]);
+    g.clip();
+    g.fillStyle = g.createPattern(ART[`${th}/co`], 'repeat');
+    g.fillRect(0, gy, W, H - gy);
+    g.restore();
+  });
+  // tối dần theo bốn nấc, nối nhau bằng chấm
+  g.fillStyle = '#1d163614';
+  for (let y = gy; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const steps = ((y - gy) / (H - gy)) * 5 + BAYER[(y & 3) * 4 + (x & 3)] - 0.5;
+      for (let k = 1; k < steps; k++) g.fillRect(x, y, 1, 1);
     }
 }
 
-// Thành phố tương lai và hành tinh có vành đai
-function paintCity({ r, e, l, rnd, W, gy, w, u }) {
-  for (let row = 0; row < 2; row++)
-    for (let x = w * 3.12 + row * 5; x < W; x += 11 * u) {
-      const h = (row ? 14 + rnd() * 24 : 34 + rnd() * 46) * u;
-      const z = Math.round((row ? 11 : 9) * u);
-      r(x, gy - h, z, h, row ? '#2c1f62' : '#4a2f86');
-      r(x + z - 3, gy - h, 3, h, row ? '#1e1548' : '#38226c');
-      r(x, gy - h, z, 1, '#7ff6ff');
-      for (let y = gy - h + 4; y < gy - 3; y += 4)
-        for (let j = 2; j < z - 3; j += 3)
-          if (rnd() < 0.5) r(x + j, y, 1, 2, rnd() < 0.6 ? '#7ff6ff' : '#ffcf5a');
-    }
+// Đồi xa, thành và cây cối của bốn giới
+function paintScenery(scene) {
+  const { g, e, r, l, gy, w, u } = scene;
+  // hành tinh có vành đai trên trời tương lai
   e(w * 3.62, gy * 0.42, 11 * u, 11 * u, '#ffc0dc');
   e(w * 3.62 + 3 * u, gy * 0.42 + 2 * u, 8 * u, 8 * u, '#f078b8');
   l(w * 3.62 - 18 * u, gy * 0.42 + 5 * u, w * 3.62 + 18 * u, gy * 0.42 - 5 * u, '#7ff6ff', 1);
-}
-
-// Chân trời mờ sáng, cỏ và đá trên mặt đất
-function paintField({ r, rnd, W, H, gy, cx }) {
-  for (let x = 0; x < W; x++) if ((x * 7) % 5) r(x, gy - 1, 1, 1, '#fff0c0');
-  for (let i = 0; i < (W * (H - gy)) / 90; i++) {
-    const y = gy + 4 + rnd() * (H - gy);
-    const x = rnd() * W;
-    const angle = (Math.PI - Math.atan2(y - gy + 8, (x - cx) * 0.5)) / QUARTER;
-    const colors = POSTER_GROUND[clamp(Math.floor(angle), 0, 3)];
-    const width = (2 + rnd() * 4) | 0;
-    const tone = Math.min(3, (((y - gy) / (H - gy)) * 3.4 + (rnd() < 0.5 ? 1 : -0.6)) | 0);
-    r(x, y, width, 1, colors[tone] || colors[0]);
-  }
+  const stand = (img, x, bottom) => {
+    const left = Math.round(x - img.width / 2);
+    g.globalAlpha = 0.3;
+    e(Math.round(x), bottom - 2, img.width * 0.46, 3, '#1d1030');
+    g.globalAlpha = 1;
+    g.drawImage(img, left, bottom - img.height);
+  };
+  POSTER_LANDS.forEach(({ hill }, i) => {
+    paintHill(scene, w * (i + 0.12), 62 * u, 34 * u, ...hill);
+    paintHill(scene, w * (i + 0.86), 78 * u, 36 * u, ...hill);
+    paintHill(scene, w * (i + 0.5), 46 * u, 44 * u, ...hill.map(c => shade(c, 0.12)));
+  });
+  r(0, gy - 1, scene.W, 1, '#fff0c060');
+  const all = POSTER_LANDS.flatMap(({ th, castle, props }, i) => [
+    { img: SPR['c_' + th], x: w * (i + castle), y: gy + 7 },
+    ...props.map(([name, at, down]) => ({ img: ART[`${th}/${name}`], x: w * (i + at), y: gy + down })),
+  ]);
+  for (const { img, x, y } of all.sort((a, b) => a.y - b.y)) stand(img, x, Math.round(y));
 }
 
 // Đường lát đá từ cổng thành ra

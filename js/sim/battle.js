@@ -69,7 +69,8 @@ class Battle extends Team {
     for (const q of this.def.mut || []) e = { ...e, ...MUTS[q].f(e) };
     const mode = MODES[this.mode];
     const might = this.def.m || 1;
-    const hp = e.hp * might * mode.hp * (elite ? ELITE.hp : 1) * (farm ? farm.hp : 1);
+    const road = LAYOUTS[this.map.ly].hp || 1;
+    const hp = e.hp * might * mode.hp * road * (elite ? ELITE.hp : 1) * (farm ? farm.hp : 1);
     const f = {
       k,
       e,
@@ -517,8 +518,7 @@ class Battle extends Team {
   findTank(f, tanks) {
     const { cell } = this.paths[f.lane];
     for (const t of tanks) {
-      const at = cell[[t.x, t.y].join()];
-      const reached = at !== undefined && f.d >= at - 0.65 && f.d < at - 0.1;
+      const reached = cell[[t.x, t.y].join()]?.some(at => f.d >= at - 0.65 && f.d < at - 0.1);
       if (f.k === 'khach' && (!f.leapt || f.leapt === t)) {
         if (reached) f.leapt = t; // thích khách nhảy qua người chặn đầu tiên
         continue;

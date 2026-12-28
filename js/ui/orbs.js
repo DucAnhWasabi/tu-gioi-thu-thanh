@@ -78,7 +78,7 @@ function drawBall(x, y, color, light) {
 function drawPrize({ x, y, type, v }, left) {
   const top = Math.round(y - 12 - (1 - left) * 18);
   ctx.globalAlpha = Math.min(1, left * 3);
-  if (type === 'hero') ctx.drawImage(SPR[v], x - 12, top - 12);
+  if (type === 'hero') drawFine(ctx, SPR[v], x - 12, top - 12);
   else if (type === 'item' || type === 'dup')
     ctx.drawImage(ICO[type === 'dup' ? 'dup' + v : v], x - 7, top - 7);
   else {

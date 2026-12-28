@@ -1,11 +1,11 @@
 // In các đường đi ra chữ: node test/maps.js  (# đường, o cảnh vật, C thành)
-const { Game, LAYOUTS } = require('./bot.js');
+const { COLS, ROWS, Game, World, LAYOUTS } = require('./bot.js');
 for (const ly in LAYOUTS) {
   const g = new Game();
   g.maps[0] = { th: 'viet', ly, sd: 7 };
   g.setMap();
-  const m = Array.from({ length: 7 }, (_, y) =>
-    Array.from({ length: 11 }, (_, x) =>
+  const m = Array.from({ length: ROWS }, (_, y) =>
+    Array.from({ length: COLS }, (_, x) =>
       g.road.has(x + ',' + y)
         ? '#'
         : g.blocks.some(b => b.x == x && b.y == y)
@@ -15,6 +15,6 @@ for (const ly in LAYOUTS) {
             : '.',
     ).join(''),
   );
-  console.log(ly, g.paths.map(p => p.len).join());
+  console.log(ly, 'dài', g.paths.map(p => p.len).join(), 'số chiều lật', World.flips(ly).length);
   console.log(m.join('\n'));
 }

@@ -1,4 +1,4 @@
-/* Màu nền, khung và ô lấy theo bối cảnh đang chơi, xem skin() trong ui.js */
+/* Màu, khung và mặt vật liệu lấy theo bối cảnh đang chơi, xem skin() trong js/ui/icons.js */
 :root {
   color-scheme: dark;
   --bg: #16302f;
@@ -23,7 +23,10 @@ body {
 }
 body {
   margin: 0;
-  background: var(--bg) var(--motif) 0 0/144px;
+  background:
+    linear-gradient(var(--veil), var(--veil)),
+    var(--bg) var(--ground) 0 0/93px;
+  image-rendering: pixelated;
   color: var(--ink);
   font:
     15px/1.4 'Be Vietnam Pro',
@@ -79,14 +82,24 @@ h3,
   align-items: center;
   gap: 6px 14px;
   border: 8px solid;
-  border-image: var(--panel) 6 fill/9px;
-  padding: 0 4px;
+  border-image: var(--panel) 10 / 15px;
+  background: var(--wall) 0 0/144px;
+  padding: 1px 10px;
 }
 #wave {
   font-size: 34px;
-  line-height: 0.9;
+  line-height: 0.8;
   color: var(--gold);
   text-shadow: 0 3px 0 #0006;
+}
+#wave small {
+  display: block;
+  margin-top: 4px;
+  font:
+    600 12px/1.1 'Be Vietnam Pro',
+    sans-serif;
+  color: var(--dim);
+  text-shadow: 0 1px 0 #0008;
 }
 #track {
   display: flex;
@@ -149,8 +162,8 @@ h3,
   gap: 3px;
 }
 #life {
-  width: 64px;
-  height: 10px;
+  width: 96px;
+  height: 12px;
   background: var(--deep);
   box-shadow: 0 0 0 2px var(--line);
 }
@@ -158,7 +171,9 @@ h3,
   display: block;
   height: 100%;
   background: #ff5a5f;
-  box-shadow: inset 0 3px #ff9a94;
+  box-shadow:
+    inset 0 3px #ff9a94,
+    inset 0 -3px #b8323e;
 }
 #lai {
   display: flex;
@@ -266,7 +281,7 @@ h3,
   position: relative;
   justify-self: center;
   border: 10px solid;
-  border-image: var(--frame) 6 fill/12px;
+  border-image: var(--frame) 11 / 16px / 6px;
 }
 /* tướng đang mang trang bị: cột bên trái bản đồ, màn hẹp thì thành hàng dưới bản đồ */
 #mapbox {
@@ -291,7 +306,9 @@ h3,
   justify-items: center;
   padding: 2px 2px 3px;
   background: var(--deep);
-  box-shadow: inset 0 0 0 2px var(--line);
+  box-shadow:
+    inset 0 0 0 2px var(--line),
+    0 0 0 2px #0b0d18;
 }
 #gear .sel {
   box-shadow: inset 0 0 0 2px var(--gold);
@@ -365,8 +382,12 @@ h3,
 }
 #toast span {
   border: 7px solid;
-  border-image: var(--panel) 6 fill/8px;
-  padding: 0 8px;
+  border-image: var(--panel) 10 / 15px;
+  /* phủ tối để chữ dễ đọc trên mặt vật liệu */
+  background:
+    linear-gradient(var(--shade), var(--shade)),
+    var(--wall) 0 0/144px;
+  padding: 2px 10px;
   display: inline-block;
   max-width: 94%;
 }
@@ -418,14 +439,21 @@ h3,
   height: 70px;
   width: 100%;
   border: 5px solid;
-  border-image: var(--slot) 6 fill/7px;
+  border-image: var(--slot) 6 / 7px;
   position: relative;
   display: grid;
   place-items: center;
   touch-action: none;
 }
+/* ô chờ lát cùng loại gạch với đường đi trên bản đồ */
+#bench button {
+  background:
+    linear-gradient(#0b0d1880, #0b0d1860),
+    var(--road) center/93px;
+  background-clip: padding-box;
+}
 #bench button:empty {
-  background: var(--stand) center 88%/34px no-repeat;
+  background-image: linear-gradient(#0b0d18a8, #0b0d18a0), var(--road);
 }
 #bench button > img {
   width: min(122%, 60px);
@@ -562,24 +590,33 @@ h3,
   opacity: 0.75;
 }
 #traits .act {
-  background: var(--c);
-  color: #14101c;
-  padding: 0 9px 0 4px;
-  gap: 5px;
-  box-shadow:
-    inset 0 2px #fff7,
-    inset 0 -3px #0003;
+  flex: 1 1 calc(50% - 2px);
+  color: var(--ink);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 42%, var(--deep)), var(--deep));
+  padding: 0 8px 0 0;
+  gap: 7px;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 60%, #0b0d18);
 }
 #traits .act img {
-  width: 26px;
+  width: 34px;
+  height: 34px;
+  padding: 4px;
+  background: var(--c);
+  box-shadow:
+    inset 0 3px #fff6,
+    inset 0 -3px #0004;
+}
+#traits .n {
+  margin-left: auto;
 }
 #traits i {
   font-style: normal;
 }
 #traits .act span:not(.n) {
   font:
-    600 13px 'Be Vietnam Pro',
+    600 13.5px 'Be Vietnam Pro',
     sans-serif;
+  white-space: nowrap;
 }
 
 /* thống kê */
@@ -588,7 +625,11 @@ h3,
 }
 #stats {
   border: 8px solid;
-  border-image: var(--panel) 6 fill/8px;
+  border-image: var(--panel) 10 / 15px;
+  /* phủ tối để chữ dễ đọc trên mặt vật liệu */
+  background:
+    linear-gradient(var(--shade), var(--shade)),
+    var(--wall) 0 0/144px;
   padding: 0 3px;
 }
 #stabs {
@@ -600,6 +641,9 @@ h3,
   min-height: 34px;
   padding: 0 10px;
   background: var(--mid);
+  box-shadow:
+    inset 0 2px #ffffff1c,
+    inset 0 -3px #0004;
   color: var(--dim);
   white-space: nowrap;
 }
@@ -666,8 +710,12 @@ h3,
 /* bảng thông tin */
 #info {
   border: 9px solid;
-  border-image: var(--panel) 6 fill/9px;
-  padding: 1px 5px 2px;
+  border-image: var(--panel) 10 / 15px;
+  /* phủ tối để chữ dễ đọc trên mặt vật liệu */
+  background:
+    linear-gradient(var(--shade), var(--shade)),
+    var(--wall) 0 0/144px;
+  padding: 2px 6px 4px;
   min-height: 104px;
 }
 #info h3 {
@@ -863,11 +911,16 @@ h3,
   flex-direction: column;
   position: relative;
   line-height: 1.1;
-  background: color-mix(in srgb, var(--c) 26%, #10121e);
+  background: linear-gradient(
+    color-mix(in srgb, var(--c) 34%, #14111c),
+    color-mix(in srgb, var(--c) 14%, #14111c)
+  );
   box-shadow:
     inset 0 0 0 3px var(--c),
-    0 4px 0 #0006;
-  padding: 3px;
+    inset 0 4px 0 1px #fff5,
+    0 0 0 2px #0b0d18,
+    0 5px 0 #0008;
+  padding: 4px;
   text-align: center;
 }
 .pic {
@@ -876,12 +929,16 @@ h3,
   display: grid;
   place-items: end center;
   overflow: hidden;
-  background: linear-gradient(
-    color-mix(in srgb, var(--s) 35%, #10121e) 0 34%,
-    color-mix(in srgb, var(--s) 55%, #10121e) 34% 60%,
-    color-mix(in srgb, var(--s) 80%, #fff) 60% 76%,
-    color-mix(in srgb, var(--s) 60%, #10121e) 76%
-  );
+  /* bầu trời theo màu của giới, dưới là mặt đất lấy từ bản đồ */
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--s) 30%, #10121e) 0 22%,
+        color-mix(in srgb, var(--s) 50%, #10121e) 22% 44%,
+        color-mix(in srgb, var(--s) 72%, #fff0d0) 44%
+      )
+      top/100% 62% no-repeat,
+    linear-gradient(#0000, #0b0d1870) bottom/100% 38% no-repeat,
+    var(--land) bottom/93px;
 }
 #shop .pic img {
   width: 62px;
@@ -891,8 +948,9 @@ h3,
   font:
     600 14px/1.1 'Be Vietnam Pro',
     sans-serif;
-  background: var(--c);
-  color: #14101c;
+  color: color-mix(in srgb, var(--c) 45%, #fff);
+  text-shadow: 0 1px 0 #000a;
+  box-shadow: inset 0 -2px color-mix(in srgb, var(--c) 45%, #0000);
   padding: 4px 2px;
   min-height: 39px;
   display: grid;
@@ -921,19 +979,25 @@ h3,
 }
 #shop .cost {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  background: var(--c);
-  color: #14101c;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #14111ce0;
+  color: var(--gold);
   font: 800 21px/1 var(--num);
-  padding: 2px 7px 4px;
+  padding: 1px 5px 2px 3px;
   z-index: 1;
+}
+#shop .cost img {
+  width: 15px;
 }
 #shop .up {
   box-shadow:
     inset 0 0 0 3px #fff,
     0 0 0 3px var(--gold),
-    0 4px 0 #0006;
+    0 5px 0 #0008;
 }
 #shop .up::after {
   content: '★';
@@ -950,8 +1014,10 @@ h3,
   filter: brightness(0.6) saturate(0.8);
 }
 #shop .gone {
-  background: var(--deep);
-  box-shadow: inset 0 0 0 3px var(--mid);
+  background:
+    linear-gradient(#0b0d1890, #0b0d1890),
+    var(--wall) 0 0/144px;
+  box-shadow: inset 0 3px 0 #0009;
   cursor: default;
 }
 #shop button:not(.gone):hover {
@@ -1089,8 +1155,8 @@ h3,
 #modes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  background: #141027e0;
-  padding: 4px;
+  border: 6px solid;
+  border-image: var(--slot) 6 fill/9px;
   gap: 4px;
 }
 #modes button {
@@ -1099,8 +1165,11 @@ h3,
   color: #d8cff0;
 }
 #modes [aria-pressed='true'] {
-  background: #fff3d0;
   color: #2a1430;
+  background: #fff3d0;
+  box-shadow:
+    inset 0 2px #fff,
+    inset 0 -4px #d8b878;
 }
 #best {
   font-size: 14px;
@@ -1123,7 +1192,11 @@ h3,
 }
 #card {
   border: 14px solid;
-  border-image: var(--frame) 6 fill/16px;
+  border-image: var(--frame) 11 / 16px;
+  /* phủ tối để chữ dễ đọc trên mặt vật liệu */
+  background:
+    linear-gradient(var(--shade), var(--shade)),
+    var(--wall) 0 0/144px;
   max-width: 760px;
   width: 100%;
   max-height: 100%;
@@ -1268,7 +1341,9 @@ h3,
   gap: 10px;
   background: var(--mid);
   padding: 8px;
-  box-shadow: inset 4px 0 var(--c);
+  box-shadow:
+    inset 4px 0 var(--c),
+    0 0 0 2px #0b0d18a0;
   padding-left: 12px;
 }
 .list img {
@@ -1350,7 +1425,15 @@ th img {
   }
   #card {
     border-width: 12px;
-    padding: 4px 4px 0;
+    padding: 4px 9px 0;
+  }
+}
+@media (max-width: 1079px) {
+  #wave small {
+    display: none;
+  }
+  #life {
+    width: 64px;
   }
 }
 @media (max-width: 784px) {
@@ -1421,7 +1504,7 @@ th img {
   }
   #hud {
     border-width: 7px;
-    padding: 0;
+    padding: 0 5px;
     gap: 6px 8px;
     justify-content: space-between;
   }
@@ -1449,6 +1532,7 @@ th img {
   #bench button {
     height: 50px;
     border-width: 4px;
+    border-image-width: 5px;
   }
   #bench button:empty {
     background-size: 26px;
@@ -1489,7 +1573,7 @@ th img {
     min-height: 130px;
   }
   .pic {
-    height: 54px;
+    height: 60px;
   }
   #shop .pic img {
     width: 50px;
@@ -1506,8 +1590,14 @@ th img {
     display: none;
   }
   #shop .cost {
+    top: -6px;
+    right: -2px;
     font-size: 18px;
-    padding: 1px 5px 3px;
+    padding: 0 4px 1px 2px;
+    box-shadow: 0 0 0 2px var(--c);
+  }
+  #shop .cost img {
+    width: 13px;
   }
   #odds {
     justify-content: space-between;
@@ -1577,6 +1667,21 @@ th img {
   #hud {
     grid-column: 1/-1;
   }
+  /* quầy hàng: mặt vật liệu chạy suốt dưới cửa hàng và ba nút bấm */
+  #app {
+    position: relative;
+    isolation: isolate;
+  }
+  #app::after {
+    content: '';
+    grid-column: 1/-1;
+    grid-row: 3/5;
+    margin: -8px -10px -12px;
+    border: 8px solid;
+    border-image: var(--panel) 10 / 15px;
+    background: var(--wall) 0 0/144px;
+    z-index: -1;
+  }
   #left {
     display: grid;
     gap: 7px;
@@ -1637,11 +1742,13 @@ th img {
     gap: 4px 3px;
   }
   #traits.many .act {
-    padding: 0 5px 0 3px;
-    gap: 3px;
+    flex: none;
+    padding-right: 6px;
+    gap: 4px;
   }
   #traits.many .act img {
-    width: 22px;
+    width: 28px;
+    padding: 7px 3px;
   }
   #traits.many .act span:not(.n) {
     display: none;
@@ -1678,7 +1785,7 @@ th img {
   #shop button {
     min-height: 98px;
     display: grid;
-    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-columns: 64px minmax(0, 1fr);
     grid-template-rows: auto 1fr;
   }
   .pic {
@@ -1690,23 +1797,26 @@ th img {
     max-width: none;
   }
   #shop b {
-    font-size: 13px;
-    min-height: 36px;
-    padding: 3px;
+    font-size: 13.5px;
+    min-height: 32px;
+    padding: 0 34px 2px 7px;
+    place-items: center start;
+    text-align: left;
   }
   #shop small {
     font-size: 12px;
-    padding: 3px 0 3px 6px;
+    padding: 3px 0 3px 8px;
     justify-content: start;
   }
   #shop small img {
     width: 14px;
   }
   #shop .cost {
-    right: auto;
-    left: 3px;
-    font-size: 19px;
-    padding: 1px 6px 3px;
+    top: 7px;
+    right: 7px;
+    background: none;
+    font-size: 21px;
+    padding: 0;
   }
   #shop .up::after {
     top: auto;
@@ -1724,7 +1834,16 @@ th img {
     width: 50px;
   }
   #shop b {
-    font-size: 12px;
+    font-size: 12.5px;
+    padding: 0 4px 2px 6px;
+  }
+  #shop .cost {
+    top: 5px;
+    left: 5px;
+    right: auto;
+    padding: 0 4px 1px 2px;
+    font-size: 18px;
+    background: #14111ce0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

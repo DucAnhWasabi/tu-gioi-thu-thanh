@@ -1,5 +1,6 @@
 // Nạp ảnh nhân vật từ assets/. Tên tệp trùng với id trong js/data/heroes.js và foes.js,
 // ví dụ HEROES.giong dùng assets/heroes/giong.png.
+// Hình mịn gấp đôi bàn cờ như bản đồ, nên vẽ bằng drawFine() thay vì ctx.drawImage().
 const SPR = {}; // hình gốc, nhìn sang phải
 const FLIP = {}; // hình lật, nhìn sang trái
 const WHITE = {}; // bóng trắng [phải, trái], nháy lên khi trúng đòn
@@ -36,19 +37,23 @@ function addSprite(id, img) {
   );
 }
 
+// Vẽ hình nhân vật hay tòa thành, góc trái trên ở (x, y), thu về đúng cỡ bàn cờ
+const drawFine = (g, img, x, y) => g.drawImage(img, x, y, img.width / FINE, img.height / FINE);
+
+const loadImage = (path, use) =>
+  new Promise((ok, fail) => {
+    const img = new Image();
+    img.onload = () => {
+      use(img);
+      ok();
+    };
+    img.onerror = () => fail(new Error('Không tải được hình ' + path));
+    img.src = path;
+  });
+
 function loadSprites() {
-  return Promise.all(
-    SPRITE_IDS.map(
-      id =>
-        new Promise((ok, fail) => {
-          const img = new Image();
-          img.onload = () => {
-            addSprite(id, img);
-            ok();
-          };
-          img.onerror = () => fail(new Error('Không tải được hình ' + spritePath(id)));
-          img.src = spritePath(id);
-        }),
-    ),
-  );
+  return Promise.all([
+    ...SPRITE_IDS.map(id => loadImage(spritePath(id), img => addSprite(id, img))),
+    ...mapFiles().map(id => loadImage(`assets/maps/${id}.png`, img => (ART[id] = img))),
+  ]);
 }

@@ -71,7 +71,7 @@ giong({ stats, fx, area }) {
 - Mỗi kỹ năng là một hàm riêng có tên trùng id tướng. Luật chơi chia thành bốn lớp nối nhau: `World` (bản đồ, vòng), `Team` (đội hình), `Battle` (trận đánh), `Game` (cả ván).
 - Trận đấu chạy theo bước cố định 1/60 giây, nên kết quả không phụ thuộc máy nhanh hay chậm.
 - Nhờ luật tách riêng nên có bot tự chơi nhiều ván liền để đo độ khó.
-- Tướng, quái và thành là tệp PNG. Bản đồ, biểu tượng và khung giao diện được vẽ bằng code lúc chạy, đổi màu theo bối cảnh.
+- Tướng, quái, thành và các mảng bản đồ (`assets/maps/`) là tệp PNG; `js/art/maps.js` ghép mảng thành bản đồ theo đường đi của từng màn. Biểu tượng và khung giao diện được vẽ bằng code lúc chạy, đổi màu theo bối cảnh.
 - Công cụ `tools/build-docs.js` báo lỗi khi có tướng, quái thiếu hình hoặc hình thừa.
 
 | Đường dẫn | Nội dung |

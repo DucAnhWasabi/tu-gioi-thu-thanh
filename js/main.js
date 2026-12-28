@@ -72,6 +72,7 @@ function animateTitle(now) {
 
 function home() {
   playing = false;
+  skin('viet');
   showBest();
   $('title').hidden = false;
   showContinue();
@@ -132,7 +133,7 @@ function fit() {
   const maxW = wide
     ? Math.min(1600, innerWidth) - 414 - gear
     : Math.min(784, innerWidth) - sidePadding - 20 - gear;
-  const maxH = wide ? Math.max(336, innerHeight - 286) : Infinity;
+  const maxH = wide ? Math.max(336, innerHeight - 293) : Infinity;
   // Canvas vẽ sẵn ở số lần phóng nguyên rồi trình duyệt thu lại cho vừa khung, nên phóng lẻ mà điểm ảnh vẫn đều.
   const density = devicePixelRatio || 1;
   const zoom = Math.max(1, Math.min(maxW / BOARD_W, maxH / BOARD_H) * density);
@@ -167,7 +168,7 @@ function boot(state) {
   $('book').innerHTML = img(BOOK_ICON);
   $('statbtn').innerHTML = img(CHART_ICON);
   drawSound();
-  skin('#4fb0a0');
+  skin('viet');
   for (const k in state?.best) best[k] = Math.max(best[k] || 0, state.best[k]);
   saved = Game.upgrade(state?.save) || saved;
   setMode(mode);

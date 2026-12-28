@@ -1,11 +1,13 @@
-// Xuất bản vẽ trong sprite-source.js thành tệp PNG. Không cần cài thêm gói nào.
+// Xuất bản vẽ trong sprite-source.js thành tệp PNG, thêm chi tiết bằng detail.js nên to gấp đôi bản vẽ. Không cần cài thêm gói nào.
 //   node tools/export-sprites.js          xuất tất cả
 //   node tools/export-sprites.js giong    chỉ xuất một hình
+// Tòa thành và bản đồ là tranh riêng trong assets/, không xuất từ đây.
 // Hình nào đã sửa tay (Aseprite, Photoshop...) thì đừng xuất lại, vì tệp sẽ bị ghi đè.
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const { ROOT, DATA, load } = require('./lib');
+const { detail } = require('./detail');
 
 // Canvas tối giản: chỉ có những lệnh mà js/art/pixel.js dùng.
 class MiniCanvas {
@@ -70,20 +72,13 @@ function png(w, h, rgba) {
   ]);
 }
 
-const { ART, sprite, HEROES, FOES, THEMES } = load(
+const { ART, sprite, HEROES, FOES } = load(
   [...DATA, 'js/art/pixel.js', 'tools/sprite-source.js'],
-  ['ART', 'sprite', 'HEROES', 'FOES', 'THEMES'],
+  ['ART', 'sprite', 'HEROES', 'FOES'],
   { document: { createElement: () => new MiniCanvas() } },
 );
 
-const file = id =>
-  id in HEROES
-    ? `heroes/${id}`
-    : id in FOES
-      ? `monsters/${id}`
-      : id.slice(2) in THEMES
-        ? `castles/${id.slice(2)}`
-        : null;
+const file = id => (id in HEROES ? `heroes/${id}` : id in FOES ? `monsters/${id}` : null);
 const only = process.argv.slice(2);
 const ids = only.length ? only : Object.keys(ART);
 for (const id of ids) {
@@ -92,6 +87,7 @@ for (const id of ids) {
   const [w, h, draw, outline] = ART[id];
   const out = path.join(ROOT, 'assets', file(id) + '.png');
   fs.mkdirSync(path.dirname(out), { recursive: true });
-  fs.writeFileSync(out, png(w, h, sprite(w, h, draw, outline).getContext().out));
+  const small = sprite(w, h, draw, outline).getContext().out;
+  fs.writeFileSync(out, png(w * 2, h * 2, detail(id, w, h, small)));
 }
 console.log(`Đã xuất ${ids.length} hình vào assets/`);

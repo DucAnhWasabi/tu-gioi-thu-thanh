@@ -61,3 +61,18 @@ function sprite(w, h, fn, out = '#1c1020') {
   g.putImageData(o, 0, 0);
   return c;
 }
+
+// Ngưỡng Bayer 4×4: hai màu chuyển nhau bằng chấm, không cần màu trung gian
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+
+// Tô từng điểm ảnh theo hàm màu colorAt(x, y) -> '#rrggbb'
+function fillPixels(g, W, H, colorAt) {
+  const image = g.createImageData(W, H);
+  const rgb = {};
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const color = colorAt(x, y);
+      image.data.set((rgb[color] ??= [...hex(color), 255]), (y * W + x) * 4);
+    }
+  g.putImageData(image, 0, 0);
+}

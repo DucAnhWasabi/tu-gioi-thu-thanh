@@ -169,6 +169,7 @@ function drawSound() {
 function toggleStats() {
   statsOpen = !statsOpen;
   memory.set('stat', statsOpen ? '1' : '0');
+  drawTraits(); // mở bảng thì hệ thu gọn lại nhường chỗ
   if (statsOpen) stats();
   slideStats();
   stats();

@@ -37,13 +37,15 @@ function render(dt) {
     if (!calm.matches)
       ctx.translate(Math.round(Math.random() * 3 - 1.5), Math.round(Math.random() * 3 - 1.5));
   }
-  ctx.drawImage(background, 0, 0);
+  ctx.drawImage(background, 0, 0, BOARD_W, BOARD_H);
   drawWater();
   if (game.phase === 'market') {
     drawMarket(dt);
     particles = [];
     return;
   }
+  for (const [x, y] of game.portals) drawPortal(px(x), px(y));
+  if (game.phase === 'prep') drawFlow();
   drawPlacement();
   drawEntities();
   if (!calm.matches) drawMotes(dt);
@@ -93,6 +95,42 @@ function drawPlacement() {
   }
 }
 
+// Cổng dịch chuyển: xoáy sáng dẹt đang quay, chỗ quái chui ra khi đường bắt đầu giữa bàn
+const SWIRL = ['#2a1466', '#5a2fc0', '#9a6cff', '#d8c4ff', '#5a2fc0'];
+function drawPortal(x, y) {
+  for (let v = -8; v < 8; v++)
+    for (let u = -11; u < 11; u++) {
+      const r = Math.hypot((u + 0.5) / 11, (v + 0.5) / 8);
+      if (r > 1) continue;
+      const arm = (Math.atan2(v + 0.5, (u + 0.5) * 0.73) / TURN) * 2 + r * 2.6 - clock * 0.9;
+      const band = Math.floor((arm - Math.floor(arm)) * SWIRL.length);
+      rect(r > 0.88 ? INK : r < 0.2 ? '#fff' : SWIRL[band], x + u, y + v, 1, 1);
+    }
+  if (!calm.matches && Math.random() < 0.15) spark(x, y, 1, ['#c9a6ff', '#7ff6ff'], 16, 0.7, 10);
+}
+
+// Lúc chuẩn bị: mũi tên chạy dọc đường cho biết quái đi từ đâu tới đâu
+const ARROW_GAP = 2.5;
+function drawFlow() {
+  game.paths.forEach((path, lane) => {
+    const shift = calm.matches ? 0.6 : (clock * 0.9) % ARROW_GAP;
+    for (let d = shift; d < path.len - 0.8; d += ARROW_GAP) {
+      const at = { lane, d };
+      game.pos(at);
+      const { dx, dy } = path.seg.findLast(q => d >= q.at);
+      const [x, y] = [Math.round(px(at.x)), Math.round(px(at.y))];
+      for (const [color, drop] of [
+        ['#0006', 1],
+        ['#fff8e0b8', 0],
+      ])
+        for (let i = -3; i <= 3; i++) {
+          const back = 2 - Math.abs(i);
+          rect(color, x + dx * back + dy * i, y + dy * back + dx * i + drop, dx ? 2 : 1, dy ? 2 : 1);
+        }
+    }
+  });
+}
+
 // ---- phiên chợ
 // Vị trí tướng thứ i trên vòng xoay
 function marketSpot(i) {
@@ -102,34 +140,91 @@ function marketSpot(i) {
 
 function drawMarket(dt) {
   if (marketPick < 0) marketTime += dt;
-  rect('#0b0d18b8', 0, 0, BOARD_W, BOARD_H);
+  rect('#1a102898', 0, 0, BOARD_W, BOARD_H);
   for (let i = 0; i < 160; i++) {
     const a = (i / 160) * TURN;
-    if (i % 4) rect('#f2c14e', Math.round(132 + Math.cos(a) * 92), Math.round(102 + Math.sin(a) * 50), 2, 1);
+    if (i % 4)
+      rect(
+        '#f2c14e',
+        Math.round(BOARD_W / 2 + Math.cos(a) * 92),
+        Math.round(BOARD_H / 2 + 18 + Math.sin(a) * 50),
+        2,
+        1,
+      );
   }
-  drawStall(114, 66);
+  drawFine(ctx, STALL, BOARD_W / 2 - 23, BOARD_H / 2 - 22);
   game.market
     .map((offer, i) => ({ offer, i, spot: marketSpot(i) }))
     .sort((a, b) => a.spot[1] - b.spot[1])
     .forEach(({ offer, i, spot }) => drawMarketHero(offer, i === marketPick, ...spot.map(Math.round)));
 }
 
-function drawStall(x, y) {
-  rect('#8a5a34', x + 2, y + 10, 2, 30);
-  rect('#8a5a34', x + 32, y + 10, 2, 30);
-  rect('#b5683a', x, y + 26, 36, 13);
-  rect('#94502c', x, y + 36, 36, 3);
-  for (let i = 0; i < 6; i++) {
-    const stripe = i % 2 ? '#fbe9c6' : '#e2453f';
-    rect(stripe, x - 3 + i * 7, y + 2, 7, 11);
-    rect(stripe, x - 2 + i * 7, y + 13, 5, 2);
+// Sạp chợ: mái vải sọc viền răng cưa, đèn lồng, quầy gỗ bày hàng. Vẽ mịn như cảnh vật trên bản đồ.
+const STALL = sprite(92, 92, ({ r, m, e }) => {
+  m(8, 26, 5, 60, '#8a5a34');
+  m(11, 26, 2, 60, '#6a4024');
+  r(13, 34, 66, 26, '#3a2430');
+  r(13, 34, 66, 3, '#241624');
+  // hàng treo phía trong: bình thuốc, khiên, kiếm
+  for (const [x, c] of [
+    [24, '#4fc3f0'],
+    [40, '#7fe06a'],
+    [56, '#c878f0'],
+  ]) {
+    r(x + 2, 42, 3, 4, '#e8dcc8');
+    e(x + 3, 50, 5, 5, c);
+    r(x, 47, 2, 3, '#ffffffb0');
   }
-  for (let i = 0; i < 5; i++) rect('#f2c14e', x + 5 + i * 6, y + 22, 4, 4);
-}
+  // mái vải
+  for (let i = 0; i < 8; i++) {
+    const [c, d] = i % 2 ? ['#fff0d0', '#d8bc98'] : ['#e0453c', '#a82c34'];
+    const x = 2 + i * 11;
+    for (let y = 0; y < 22; y++) {
+      const pull = Math.round((46 - x) * 0.012 * (22 - y));
+      r(x + pull, 6 + y, 11, 1, y > 15 ? d : c);
+      if (y < 15) r(x + pull + 1, 6 + y, 2, 1, i % 2 ? '#fffaf0' : '#f4746a');
+    }
+    r(x, 28, 11, 5, c);
+    r(x + 1, 33, 9, 2, d);
+    r(x + 3, 35, 5, 1, d);
+  }
+  r(4, 26, 84, 1, '#5a2430');
+  // quầy gỗ
+  r(4, 60, 84, 28, '#a8693a');
+  for (let y = 64; y < 86; y += 7) {
+    r(4, y + 6, 84, 1, '#6a4024');
+    r(4, y, 84, 1, '#c4854c');
+  }
+  for (const x of [22, 46, 70]) r(x, 64, 1, 22, '#6a4024');
+  r(1, 57, 90, 5, '#c98c50');
+  r(1, 57, 90, 1, '#f0bc78');
+  r(1, 61, 90, 1, '#7a4a28');
+  // hàng bày trên quầy: táo, vàng, vải
+  r(8, 52, 20, 5, '#8a5a34');
+  for (let i = 0; i < 5; i++) e(10.5 + i * 4, 50, 2, 2, i % 2 ? '#e0453c' : '#f07a4a');
+  for (const [x, n] of [
+    [36, 4],
+    [43, 6],
+    [50, 3],
+  ])
+    for (let k = 0; k < n; k++) {
+      r(x, 55 - k * 2, 6, 2, '#e8a838');
+      r(x, 55 - k * 2, 6, 1, '#ffe08a');
+    }
+  for (const [k, c] of ['#4f7fd8', '#c878f0', '#58b86a'].entries()) r(62, 54 - k * 4, 20, 3, c);
+  // đèn lồng hai bên
+  for (const x of [5, 86]) {
+    r(x, 36, 1, 3, '#3a2430');
+    e(x, 43, 4, 5, '#ff7a3a');
+    e(x, 43, 2, 3, '#ffe08a');
+    r(x - 2, 38, 5, 1, '#f2c14e');
+    r(x - 2, 48, 5, 1, '#f2c14e');
+  }
+});
 
 function drawMarketHero({ k, gift }, picked, x, y) {
   rect(picked ? '#fff' : COST_COLOR[HEROES[k].cost], x - 10, y + 6, 20, 4);
-  ctx.drawImage(SPR[k], x - 12, y - 15 - (picked ? 3 : 0));
+  drawFine(ctx, SPR[k], x - 12, y - 15 - (picked ? 3 : 0));
   gift.forEach(([type, v], j) => {
     const top = y - 24 + j * 13;
     if (type === 'item') ctx.drawImage(ICO[v], x + 5, top);
@@ -147,9 +242,11 @@ function drawEntities() {
   const entities = [
     ...background.tall.map(p => ({
       y: p.y + 0.35,
-      draw: () => ctx.drawImage(p.img, p.x, (p.y + 1) * T - p.img.height),
+      draw: () => {
+        ctx.drawImage(p.img, p.x, (p.y + 1) * T - p.h, p.w, p.h);
+      },
     })),
-    { y: cy + 0.45, draw: () => drawCastle(cx, cy) },
+    { y: cy + 0.1, draw: () => drawCastle(cx, cy) }, // tướng, quái cùng hàng đứng trước cổng
     ...game.field.map(u => ({ y: u.y + 0.3, draw: () => drawHero(u) })),
     ...game.foes.map(f => ({ y: f.y + 0.2, draw: () => drawFoe(f) })),
   ];
@@ -157,10 +254,14 @@ function drawEntities() {
 }
 
 function drawCastle(cx, cy) {
-  const x = Math.max(0, Math.min(cx * T - 6, BOARD_W - 36));
+  const img = SPR['c_' + game.map.th];
+  const [w, h] = [img.width / FINE, img.height / FINE];
+  // thành rộng hơn một ô: cổng nằm giữa ô, sát mép bản đồ thì lùi vào cho khỏi bị cắt
+  const x = Math.round(Math.max(0, Math.min(px(cx) - w / 2, BOARD_W - w)));
   const bottom = (cy + 1) * T;
-  ctx.drawImage(SPR['c_' + game.map.th], x, bottom - 40);
-  if (Math.random() < 0.2) spark(x + 18, bottom - 10, 1, [game.theme.color, '#fff'], 14, 0.8, 14);
+  rect('#0004', x + 2, bottom - 3, w - 4, 4);
+  drawFine(ctx, img, x, bottom - h);
+  if (Math.random() < 0.2) spark(x + w / 2, bottom - 8, 1, [game.theme.color, '#fff'], 14, 0.8, 14);
 }
 
 function drawHero(u) {
@@ -178,7 +279,7 @@ function drawHero(u) {
   const sprite = flash ? WHITE[u.k][+flip] : (flip ? FLIP : SPR)[u.k];
   if (drag?.on && drag.unit === u) ctx.globalAlpha = 0.35;
   if (down) ctx.globalAlpha = 0.3;
-  ctx.drawImage(sprite, 0, 0, 24, 24, x + lean, y - 3 + bob, 24, 24 - bob);
+  ctx.drawImage(sprite, x + lean, y - 3 + bob, 24, 24 - bob);
   ctx.globalAlpha = 1;
 
   if (u.star > 1) drawStars(u.star, x, y);
@@ -268,7 +369,7 @@ function drawStun(color, x, y, rx, ry) {
 
 function drawFoe(f) {
   const { fly, spd, boss } = f.e;
-  const { width, height } = SPR[f.k];
+  const [width, height] = [SPR[f.k].width / FINE, SPR[f.k].height / FINE];
   const midX = px(f.x);
   const midY = px(f.y);
   const flip = f.face < 0;
@@ -281,7 +382,7 @@ function drawFoe(f) {
   const shadow = (width * 0.6) | 0;
   rect('#0004', Math.round(midX - shadow / 2), Math.round(midY) + 8, shadow, 3);
   if (f.elite) drawEliteMark(redOf(f.k)[+flip], x, y, Math.round(midX));
-  ctx.drawImage(f.hit > 0.05 ? WHITE[f.k][+flip] : (flip ? FLIP : SPR)[f.k], x, y);
+  drawFine(ctx, f.hit > 0.05 ? WHITE[f.k][+flip] : (flip ? FLIP : SPR)[f.k], x, y);
   if (f.loot) drawLootBag(Math.round(midX), y - 10 + Math.round(Math.sin(clock * 5)));
   if (f.slow > 0 || f.dotT > 0)
     for (let i = 0; i < 3; i++)
@@ -318,10 +419,10 @@ function redOf(k) {
 }
 
 function drawEliteMark(red, x, y, midX) {
-  ctx.drawImage(red, x - 1, y);
-  ctx.drawImage(red, x + 1, y);
-  ctx.drawImage(red, x, y - 1);
-  ctx.drawImage(red, x, y + 1);
+  drawFine(ctx, red, x - 1, y);
+  drawFine(ctx, red, x + 1, y);
+  drawFine(ctx, red, x, y - 1);
+  drawFine(ctx, red, x, y + 1);
   rect('#ffd23e', midX - 3, y - 9, 7, 2);
   rect('#ffd23e', midX - 3, y - 11, 1, 2);
   rect('#ffd23e', midX, y - 12, 1, 3);

@@ -3,7 +3,7 @@
 // Vẽ lại tất cả theo trạng thái ván. Gọi sau mỗi thao tác của người chơi.
 function draw() {
   if (selectedItem >= game.bag.length) selectedItem = -1;
-  skin(game.theme.color);
+  skin(game.map.th);
   drawCount();
   drawTrack();
   hudNums();
@@ -33,7 +33,7 @@ function drawCount() {
 function drawTrack() {
   const rounds = game.rounds(game.st);
   const here = rounds.findIndex(r => r.r === game.def.r);
-  $('wave').textContent = game.def.r;
+  $('wave').innerHTML = `${game.def.r}<small>${game.theme.land}</small>`;
   $('track').innerHTML = rounds
     .map((r, i) => {
       const state = i < here ? 'past' : i === here ? 'now' : '';
@@ -124,7 +124,7 @@ function drawTraits() {
       const next = steps.find(s => s > n[k]) || steps.at(-1);
       return `<button data-t="${k}" class="${lv[k] ? 'act' : ''}" style="--c:${color}" aria-label="${name} ${n[k]}" title="${name}">${img(ICOURL[k])}${lv[k] ? `<span>${name}</span>` : ''}<span class="n">${n[k]}<i>/${next}</i></span></button>`;
     });
-  $('traits').className = Object.values(lv).filter(Boolean).length > 6 ? 'many' : '';
+  $('traits').className = statsOpen || Object.values(lv).filter(Boolean).length > 8 ? 'many' : '';
   $('traits').innerHTML =
     badges.join('') ||
     '<span style="color:var(--dim)">Đặt 2 tướng khác nhau cùng hệ để kích hoạt cộng hưởng.</span>';
@@ -146,7 +146,7 @@ function drawShop() {
       const h = HEROES[k];
       const mark = `${game.gold < h.cost ? 'poor' : ''} ${game.copies(k) >= 2 ? 'up' : ''}`;
       const traits = h.tr.map(t => `<span>${img(ICOURL[t])}${TRAITS[t].name}</span>`).join('');
-      return `<button data-s="${i}" class="${mark}" style="--c:${COST_COLOR[h.cost]};--s:${WORLDS[h.world].color}"><span class="cost">${h.cost}</span><span class="pic">${pic(URLS[k])}</span><b>${h.name}</b><small>${traits}</small></button>`;
+      return `<button data-s="${i}" class="${mark}" style="--c:${COST_COLOR[h.cost]};--s:${WORLDS[h.world].color};--land:var(--land-${h.world})"><span class="cost">${img(COIN)}${h.cost}</span><span class="pic">${pic(URLS[k])}</span><b>${h.name}</b><small>${traits}</small></button>`;
     })
     .join('');
 }
