@@ -35,6 +35,7 @@ for (const mode of ['thuong', 'acmong'])
     const out = [];
     let n = 0;
     while ((g.phase === 'prep' || g.phase === 'market') && n++ < 80) {
+      if (g.doors) g.enterDoor(n % 3);
       while (g.offer) g.choose(0);
       if (g.phase === 'market') {
         if (!g.pick(0)) {

@@ -50,6 +50,10 @@ function place(u, to) {
 
 // Nút chính: chọn lõi, nhận tướng ở chợ, hoặc bắt đầu đánh
 function go() {
+  if (game.doors) {
+    peek = false;
+    return chooseDoor();
+  }
   if (game.offer) {
     peek = false;
     return offer();

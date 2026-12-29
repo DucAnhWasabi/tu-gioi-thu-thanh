@@ -16,7 +16,9 @@ function draw() {
   drawActions();
   info();
   stats();
-  if (game.offer && !peek && $('modal').hidden) offer();
+  if (peek || !$('modal').hidden) return;
+  if (game.doors) chooseDoor();
+  else if (game.offer) offer();
 }
 
 // Số tướng trên sân
@@ -33,12 +35,14 @@ function drawCount() {
 function drawTrack() {
   const rounds = game.rounds(game.st);
   const here = rounds.findIndex(r => r.r === game.def.r);
-  $('wave').innerHTML = `${game.def.r}<small>${game.theme.land}</small>`;
+  $('wave').innerHTML = `${game.def.r}<small>${game.doors ? 'Chọn cửa' : game.theme.land}</small>`;
   $('track').innerHTML = rounds
     .map((r, i) => {
       const state = i < here ? 'past' : i === here ? 'now' : '';
-      const name = `${r.r} ${ROUND_NAME[r.t]}`;
-      return `<span class="${state}" title="${name}">${img(ROUND_ICON[r.t], name)}</span>`;
+      // vô tận: hiện mặt trùm của cửa đã chọn
+      const boss = r.t === 'boss' && !game.doors && game.path[r.st]?.boss;
+      const name = `${r.r} ${ROUND_NAME[r.t]}${boss ? ': ' + FOES[boss].name : ''}`;
+      return `<span class="${state}" title="${name}">${img(boss ? URLS[boss] : ROUND_ICON[r.t], name)}</span>`;
     })
     .join('');
 }
@@ -168,6 +172,7 @@ function drawActions() {
 // Nút chính làm gì lúc này: [chữ, dòng nhỏ, có bấm được không]
 function nextAction() {
   const fighting = game.phase === 'fight';
+  if (game.doors) return ['Chọn cửa', `Giai đoạn ${game.st}`, true];
   if (game.offer) return ['Chọn lõi', TIER[game.offer.t].name, !fighting];
   if (game.phase === 'market') {
     if (marketPick < 0) return ['Đi chợ', 'Chọn 1 tướng', false];

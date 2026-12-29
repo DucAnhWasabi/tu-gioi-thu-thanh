@@ -9,7 +9,7 @@ const anyWithin = (list, a, r) => list.some(b => (b.x - a.x) ** 2 + (b.y - a.y) 
 class Battle extends Team {
   // ---- bắt đầu trận
   start() {
-    if (this.phase !== 'prep' || this.offer || this.field.length > this.cap) return;
+    if (this.phase !== 'prep' || this.offer || this.doors || this.field.length > this.cap) return;
     this.stolen = 0;
     this.phase = 'fight';
     this.hp0 = this.hp;
@@ -47,7 +47,9 @@ class Battle extends Team {
     for (let i = 0; i < gifts; i++)
       queue[queue.length - 1 - Math.floor((i * queue.length) / gifts)].loot = i < (this.def.it || 0) ? 2 : 1;
     if (this.st > 1) {
-      const every = Math.max(2, MODES[this.mode].elite - ((Math.max(0, this.st - 4) / 2) | 0));
+      const often = this.def.mut?.includes('tinh') ? 1.5 : 1;
+      const base = MODES[this.mode].elite - ((Math.max(0, this.st - 4) / 2) | 0);
+      const every = Math.max(2, Math.round(base / often));
       queue.forEach((q, i) => {
         const boss = FOES[q.k].boss;
         if (i % every === every - 1 && !boss && !q.loot) q.elite = 1;
@@ -96,6 +98,7 @@ class Battle extends Team {
       id: this.uid++,
       hit: 0,
     };
+    if (k === 'ocphale') f.shell = 'phys';
     this.pos(f);
     this.foes.push(f);
     return f;
@@ -196,7 +199,9 @@ class Battle extends Team {
     }
     f.hp -= n;
     f.hit = 0.1;
+    if (f.k === 'nhonchua') this.splatter(f);
     if (f.hp > 0) return;
+    if (f.k === 'phuong' && !f.rev) return this.layEgg(f);
     if (f.k === 'xuong' && !f.rev) {
       // bộ xương sống lại một lần
       f.rev = 1;
@@ -208,6 +213,32 @@ class Battle extends Team {
     this.onKill(f, src, items);
   }
 
+  // Nhờn Chúa: qua mỗi mốc 3/4, 1/2, 1/4 máu thì văng ra 3 Chất Nhờn
+  splatter(f) {
+    f.lost ??= 0;
+    while (f.lost < 3 && f.hp < f.max * (0.75 - f.lost * 0.25)) {
+      f.lost++;
+      for (let i = 0; i < 3; i++) this.spawn('slime', f.lane, Math.max(0, f.d - 0.4 + i * 0.4));
+      this.fx.push({ t: 'ring', x: f.x, y: f.y, r: 1.2, c: '#5fcf5a' });
+    }
+  }
+
+  // Phượng Hoàng gục lần đầu thì hóa trứng, xem hatch()
+  layEgg(f) {
+    f.dead = 1;
+    const egg = this.spawn('trunglua', f.lane, f.d);
+    egg.life = 6;
+    this.fx.push({ t: 'egg', x: f.x, y: f.y });
+  }
+
+  // Trứng không vỡ kịp thì Phượng Hoàng sống lại với nửa máu
+  hatch(egg) {
+    const f = this.spawn('phuong', egg.lane, egg.d);
+    f.rev = 1;
+    f.hp = f.max / 2;
+    this.fx.push({ t: 'fire', x: f.x, y: f.y, r: 1.6 });
+  }
+
   // Trừ giáp hoặc kháng phép, rồi nhân chí mạng và trang bị.
   rollDamage(f, base, type, src, big) {
     const items = src?.it || [];
@@ -216,6 +247,7 @@ class Battle extends Team {
     if (type === 'magic') armor = f.e.mr * (f.spark ? 0.5 : 1);
     const pierce = (items.includes('ka') ? 0.4 : 1) * (f.shred > 0 ? 0.6 : 1);
     let n = ((base * 100) / (100 + armor * pierce)) * (f.mark > 0 ? 1.25 : 1);
+    if (f.shell === type) n *= 0.25;
     this.crit = false;
     if (type !== 'true') {
       if (src?.S?.crit && Math.random() < src.S.crit) {
@@ -256,7 +288,7 @@ class Battle extends Team {
     }
     this.fx.push({ t: 'die', x: f.x, y: f.y, k: f.k });
 
-    if (f.e.boss) this.bounty(f, RULES.bossGold);
+    if (f.e.boss || f.k === 'trunglua') this.bounty(f, RULES.bossGold);
     if (f.loot) this.drop(f);
     if (this.augBonus('loot')) {
       if (f.elite) this.bounty(f);
@@ -484,21 +516,31 @@ class Battle extends Team {
     }
     if (f.e.regen) f.hp = Math.min(f.max, f.hp + f.max * f.e.regen * dt);
     if (f.e.boss && (f.cast -= dt) <= 0) {
-      f.cast = 5.5;
-      BOSS_SKILLS[f.k]({ game: this, boss: f });
+      f.cast = f.k === 'ocphale' ? 5 : 5.5;
+      BOSS_SKILLS[f.k]?.({ game: this, boss: f });
     }
+    if (f.life > 0 && (f.life -= dt) <= 0) {
+      f.dead = 1;
+      if (f.k === 'trunglua') this.hatch(f);
+      return;
+    }
+    if (f.k === 'mam' && this.ticked(1, dt)) this.nurse(f);
     if (f.k === 'thay' && this.ticked(0.5, dt))
       for (const g of this.near(f.x, f.y, 1.6))
         if (g !== f && !g.e.boss) g.hp = Math.min(g.max, g.hp + g.max * 0.02);
     f.dash -= dt;
     f.stun -= dt;
+    if (f.e.firm) {
+      f.stun -= dt;
+      f.slowT -= dt;
+    }
     if (this.mad) {
       f.stun = 0;
       f.slow = 0;
     }
 
     if (f.tank && !(tanks.includes(f.tank) && f.tank.hp > 0)) f.tank = null;
-    if (!f.tank && !f.e.fly) this.findTank(f, tanks);
+    if (!f.tank && !f.e.fly && f.e.spd) this.findTank(f, tanks);
     f.lunge -= dt;
     if (f.tank) {
       if (f.stun <= 0 && (f.acd -= dt * (f.frost ? 0.7 : 1)) <= 0) {
@@ -512,6 +554,15 @@ class Battle extends Team {
     }
     this.pos(f);
     if (f.d >= this.paths[f.lane].len - 0.35) this.leak(f);
+  }
+
+  // Mầm Cổ Thụ hồi máu cho Mộc Tinh
+  nurse(f) {
+    for (const g of this.foes)
+      if (g.k === 'moctinh' && !g.dead) {
+        g.hp = Math.min(g.max, g.hp + g.max * 0.008);
+        this.fx.push({ t: 'line', x: f.x, y: f.y, to: [g.x, g.y], c: '#7ed060' });
+      }
   }
 
   // Quái đi tới trước mặt tướng đỡ đòn còn chỗ chặn thì dừng lại đánh.

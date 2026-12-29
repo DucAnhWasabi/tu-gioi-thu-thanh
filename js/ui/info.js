@@ -189,13 +189,28 @@ function fightHtml() {
 }
 
 function roundHtml() {
+  if (game.doors)
+    return `<h3>Giai đoạn ${game.st}</h3><p>Hãy chọn một trong ba cửa để biết bản đồ, biến dị và trùm sắp tới. Trên bàn vẫn là bản đồ cũ, qua cửa mới thì tướng tự dời sang ô hợp lệ gần nhất.</p>`;
   const { r, t, g, mut } = game.def;
   const list = g.map(([names, n]) => {
     const k = game.foe(names);
     return foeHtml(k, n, FOES[k].atk ? `<small>đòn ${damageLabel(FOES[k].at)}</small>` : '');
   });
   const mutants = mut?.map(q => `${MUTS[q].name} (${MUTS[q].desc})`).join(', ');
-  return `<h3>${r} ${ROUND_NAME[t]}</h3><div class="row">${list.join(' ')}</div>${mut ? `<p class="mut">Biến dị: ${mutants}.</p>` : ''}<p>${roundTip()}</p>`;
+  return `<h3>${r} ${ROUND_NAME[t]}</h3><div class="row">${list.join(' ')}</div>${mut ? `<p class="mut">Biến dị: ${mutants}.</p>` : ''}${bossAhead() || `<p>${roundTip()}</p>`}`;
+}
+
+// Vô tận: nhắc trùm cuối giai đoạn và quà của cửa đang đi
+function bossAhead() {
+  const chosen = game.endless && !game.doors && game.path[game.st];
+  if (!chosen) return '';
+  const { name, note, tip } = FOES[chosen.boss];
+  const prize = `Quà ${DOORS[chosen.door].name}: ${giftSum(chosen.gift)}.`;
+  const hasHero = chosen.gift.some(([t]) => ['cost', 'crest', 'star3'].includes(t));
+  if (game.def.t === 'boss')
+    return `<p style="color:var(--gold)">Mẹo: ${tip}.</p><p>${name} ${note}.</p><p>${prize}${hasHero ? ' Nhớ chừa ô trống ở hàng chờ.' : ''}</p>`;
+  if (game.def.t === 'farm') return '';
+  return `<p style="color:var(--gold)">Trùm ${game.st}-6 là ${name}: ${note}. ${prize}</p>`;
 }
 
 function roundTip() {

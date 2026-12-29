@@ -35,18 +35,19 @@ giong({ stats, fx, area }) {
 },
 ```
 
-**[Xem bảng tra cứu cả 40 tướng và 22 quái](docs/nhan-vat.md)**: mỗi dòng có hình, chỉ số và link tới đúng dòng code của kỹ năng.
+**[Xem bảng tra cứu cả 40 tướng và 30 quái](docs/nhan-vat.md)**: mỗi dòng có hình, chỉ số và link tới đúng dòng code của kỹ năng.
 
 ## Có gì trong game
 
-- 40 tướng, 17 hệ, 22 loại quái, trong đó có 6 trùm
+- 40 tướng, 17 hệ, 30 loại quái, trong đó có 12 trùm, 6 trùm chỉ gặp ở vô tận
 - 9 bối cảnh và 9 kiểu đường đi, đổi ngẫu nhiên mỗi giai đoạn
 - Vàng lợi tức, vàng theo chuỗi, vòng đi chợ, Kỳ ngộ đầu ván
 - 67 Lõi nâng cấp, trong đó 15 lõi đổi hẳn kỹ năng của một tướng
 - Trang bị ghép từ hai mảnh, có gợi ý món hợp cho từng tướng
 - Ba loại sát thương, chọn mục tiêu cho từng tướng, bảng thống kê trong trận
 - Bể tướng có hạn, quả cầu phần thưởng rơi ra ở vòng thưởng để người chơi nhặt, máy sao chép tướng
-- Ba mức khó, chế độ vô tận và lưu ván trên trình duyệt
+- Ba mức khó và lưu ván trên trình duyệt
+- Chế độ vô tận: đầu mỗi giai đoạn chọn một trong ba cửa, mỗi cửa có bản đồ, biến dị, trùm và quà riêng
 
 | Chuẩn bị đội hình | Trong trận |
 | --- | --- |
@@ -59,6 +60,8 @@ giong({ stats, fx, area }) {
 ### Quái
 
 ![Các loại quái và trùm](docs/monsters.png)
+
+![Chọn một trong ba cửa ở chế độ vô tận](docs/screenshot-doors.png)
 
 ### Bối cảnh
 

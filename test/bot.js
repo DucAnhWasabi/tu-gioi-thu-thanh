@@ -241,8 +241,9 @@ function items(g) {
       if (u) g.equip(i, u);
     }
 }
-function play(smart) {
-  const g = new Game(null, mode);
+// save: chơi tiếp từ bản lưu. more(g): gọi khi thắng 4-7, trả về ván vô tận để chơi tiếp hoặc không gì cả. door: chọn cửa nào ở vô tận
+function play(smart, more, door = 1, save = null) {
+  let g = new Game(save, mode);
   const use = {};
   const rec = [];
   const AV = {
@@ -286,6 +287,7 @@ function play(smart) {
     }
   };
   while (g.phase === 'prep' || g.phase === 'market') {
+    if (g.doors) g.enterDoor(door);
     aug();
     const own = k => g.units.filter(u => u.k === k).length;
     if (g.phase === 'market') {
@@ -298,7 +300,7 @@ function play(smart) {
       }
       continue;
     }
-    const st = +g.def.r[0];
+    const st = parseInt(g.def.r);
     const floor = smart ? (g.wave > 17 ? 0 : st === 1 ? 0 : st === 2 ? 20 : 40) : 0;
     for (let n = 0; n < 80; n++) {
       let b = false;
@@ -391,10 +393,11 @@ function play(smart) {
     }
     for (const u of g.units) if (g.dealt[u.id]) use[u.k] = (use[u.k] || 0) + g.dealt[u.id];
     rec[w] = [h - g.hp, t, g.gold, g.lvl];
+    if (g.phase === 'won') g = more?.(g) || g;
   }
   return { won: g.phase === 'won', rec, use, hp: g.hp, g };
 }
-module.exports = { COLS, ROWS, Game, World, play, LAYOUTS, THEMES };
+module.exports = { COLS, ROWS, Game, World, play, LAYOUTS, THEMES, MODES };
 if (require.main === module)
   for (const smart of process.env.ONLY ? [+process.env.ONLY] : [1, 0]) {
     const t0 = Date.now();

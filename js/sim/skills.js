@@ -541,6 +541,45 @@ const BOSS_SKILLS = {
   vuaxuong: ({ game, boss }) => summon(game, boss, 'xuong'),
   rong: ({ game, boss }) => blast(game, boss, 'fire', 2.2),
   mecha: ({ game, boss }) => blast(game, boss, 'ring', 2.6),
+  // ---- trùm vô tận
+  // trói 2 tướng bắn xa gần nhất
+  nhenchua({ game, boss }) {
+    const prey = game.field
+      .filter(u => !HEROES[u.k].hp && dist(u, boss) <= 3.5)
+      .sort((a, b) => dist(a, boss) - dist(b, boss));
+    for (const u of prey.slice(0, 2)) {
+      if (!u.it.includes('db')) u.stun = 2.5;
+      game.fx.push({ t: 'line', x: boss.x, y: boss.y, to: [u.x, u.y], c: '#f0ecff' });
+    }
+  },
+  ocphale({ game, boss }) {
+    boss.shell = boss.shell === 'phys' ? 'magic' : 'phys';
+    game.fx.push({ t: 'ring', x: boss.x, y: boss.y, r: 1.2, c: DMG[boss.shell].color });
+  },
+  moctinh({ game, boss }) {
+    const { len } = game.paths[boss.lane];
+    for (const gap of [-1, 1]) {
+      const sprout = game.spawn('mam', boss.lane, Math.max(0.3, Math.min(len - 1, boss.d + gap)));
+      sprout.life = 9;
+    }
+    game.fx.push({ t: 'ring', x: boss.x, y: boss.y, r: 1, c: '#7ed060' });
+  },
+  // lửa đốt tướng đỡ đòn bên dưới, không gây choáng
+  phuong({ game, boss }) {
+    game.fx.push({ t: 'fire', x: boss.x, y: boss.y, r: 1.8 });
+    for (const u of game.field) if (dist(u, boss) <= 1.8) game.harm(u, boss.atk, boss);
+  },
+  // hút năng lượng tướng quanh mình thành khiên, khiên không quá 30% máu
+  matquy({ game, boss }) {
+    let drained = 0;
+    for (const u of game.field) {
+      if (dist(u, boss) > 2.5 || !(u.mana > 0)) continue;
+      drained += Math.min(1, u.mana / u.S.mana);
+      u.mana = 0;
+      game.fx.push({ t: 'line', x: u.x, y: u.y, to: [boss.x, boss.y], c: '#ff4a7a' });
+    }
+    if (drained) boss.sh = Math.max(boss.sh, Math.min(boss.max * 0.3, boss.sh + boss.max * 0.05 * drained));
+  },
 };
 
 function summon(game, boss, k) {

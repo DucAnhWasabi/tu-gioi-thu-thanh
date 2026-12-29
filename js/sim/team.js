@@ -215,6 +215,8 @@ class Team extends World {
   }
 
   whyClosed(u, { x, y }) {
+    if (this.webs.some(c => c.join() === [x, y].join()))
+      return 'Ô này bị tơ của Nhện Chúa khóa trong vòng này';
     if (HEROES[u.k].hp) return 'Tướng đỡ đòn phải đứng trên đường quái đi';
     if (this.road.has([x, y].join())) return 'Chỉ tướng đỡ đòn mới đứng trên đường được';
     return 'Không đặt tướng ở ô này được';

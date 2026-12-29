@@ -57,7 +57,7 @@ function rulesPage() {
     ['<th>Số bản mỗi tướng</th>', ...RULES.pool.slice(1).map(n => `<td>${n}</td>`)],
   ])}
   <h3>Các vòng</h3><p>1-1 đến 1-3 là quái farm. Giai đoạn 2, 3, 4 có bảy vòng: đánh ở vòng 1, 2, 3, 5, 6, đi chợ ở vòng 4, vòng thưởng ở vòng 7. Ở 1-1 đến 1-3 và vòng 7, quái mang túi sáng gục xuống sẽ rơi quả cầu: vàng là tiền, xanh là tướng, tím là trang bị, lục là máy sao chép. Rê chuột (hoặc chạm) tới quả cầu để nhặt. Hết quái mà còn quả cầu thì có 15 giây để nhặt, quá giờ thì tự nhặt. Trùm ở vòng 6. Riêng 4-7 là trùm cuối. Mỗi giai đoạn bốc ngẫu nhiên một bản đồ, mũi tên chạy trên đường cho biết quái đi hướng nào. Có bản đồ quái ra từ hai phía, đi vòng qua ngã tư hai lần hoặc chui ra từ cổng dịch chuyển. Quái viền đỏ đội vương miện là quái tinh nhuệ, trâu hơn và lọt vào mất gấp đôi máu.</p>
-  <h3>Chế độ vô tận</h3><p>Thắng 4-7 thì được chơi tiếp với đội hình đang có, thành hồi đầy máu. Mỗi giai đoạn vẫn có bảy vòng, bản đồ mới và một biến dị (từ giai đoạn 8 là hai). Mỗi vòng thứ 2 của giai đoạn được chọn thêm một lõi. Trận nào quá 90 giây thì quái nổi điên: hết bị làm chậm, choáng, đẩy lùi và đánh càng lúc càng đau. Kỷ lục lưu riêng cho từng mức khó.</p>${mutants.join('')}`;
+  <h3>Chế độ vô tận</h3><p>Thắng 4-7 thì được chơi tiếp với đội hình đang có, thành hồi đầy máu. Mỗi giai đoạn vẫn có bảy vòng. Trước vòng đầu tiên bạn chọn một trong ba cửa, mỗi cửa cho xem trước bản đồ, biến dị, trùm và phần quà. ${DOORS.map(d => `${d.name}: ${d.desc.toLowerCase()}, ${d.muts} biến dị`).join('. ')}. Từ giai đoạn 8 mỗi cửa thêm một biến dị. Quà càng lớn khi cửa càng khó, nhận khi vượt vòng trùm.</p><p>Vòng 6 gặp một trong sáu trùm chỉ có ở vô tận, mỗi con phải đánh một cách, xem mục Quái. Từ giai đoạn 8 trùm dẫn theo trùm cũ. Mỗi vòng thứ 2 của giai đoạn được chọn thêm một lõi. Trận nào quá 90 giây thì quái nổi điên: hết bị làm chậm, choáng, đẩy lùi và đánh càng lúc càng đau. Kỷ lục lưu riêng cho từng mức khó.</p>${mutants.join('')}`;
 }
 
 function heroesPage() {
@@ -114,13 +114,13 @@ function augsPage() {
 function foesPage() {
   const foes = Object.entries(FOES).map(([k, f]) => {
     const text = [
-      f.boss ? 'Trùm' : 'Quái',
+      f.boss ? (k in DOOR_BOSSES ? 'Trùm vô tận' : 'Trùm') : 'Quái',
       f.atk && `đòn ${damageLabel(f.at)}`,
       `giáp ${f.armor}`,
       `kháng phép ${f.mr}`,
-      `lọt vào mất ${f.leak} máu`,
+      f.leak && `lọt vào mất ${f.leak} máu`,
     ].filter(Boolean);
-    const note = f.note ? `. ${capital(f.note)}` : '';
+    const note = (f.note ? `. ${capital(f.note)}` : '') + (f.tip ? `. Mẹo: ${f.tip}` : '');
     return entry(WORLDS[f.w].color, img(URLS[k]), f.name, `${text.join(', ')}${note}.`);
   });
   return `<h3>Quái</h3>${list(foes)}`;

@@ -6,6 +6,7 @@
 const SAVED = [
   ...['mode', 'wave', 'hp', 'gold', 'lvl', 'xp', 'free', 'streak', 'uid', 'kills'],
   ...['enc', 'tiers', 'augs', 'offer', 'shop', 'market', 'bag', 'tools', 'dups', 'maps', 'endless', 'eseed'],
+  ...['doors', 'path'],
 ];
 
 const newGame = mode => ({
@@ -30,6 +31,8 @@ const newGame = mode => ({
   offer: null, // lõi đang mời chọn
   endless: false,
   eseed: 0, // hạt giống các vòng vô tận
+  doors: null, // vô tận: ba cửa đang mời chọn
+  path: {}, // vô tận: cửa đã chọn của từng giai đoạn
   uid: 1,
   kills: 0,
   log: {}, // thống kê từng tướng trong vòng vừa đánh
@@ -59,6 +62,7 @@ class Game extends Battle {
     // bản lưu cũ có thể đang mời lõi tướng dù đã có một lõi tướng
     if (this.hasCore && this.offer?.ids.some(a => AUGS[a].hero)) this.offer = null;
     if (!save) this.meet();
+    this.openDoors();
     this.setMap();
     if (save) this.rehome();
     this.enter();
@@ -104,7 +108,11 @@ class Game extends Battle {
     // đường đi đã bỏ từ bản trước: đổi sang một đường khác
     const maps = [];
     for (const m of s.maps) maps.push(m.ly in LAYOUTS ? m : { ...World.nextMap(maps), th: m.th, bs: m.bs });
-    return { ...s, maps };
+    // bản 18 có cửa tặng máu thành, nay đổi sang quà khác cùng cửa
+    const regift = d =>
+      d.gift.some(([t]) => t === 'heal') ? { ...d, gift: randomOf(DOORS[d.door].gifts) } : d;
+    const path = Object.fromEntries(Object.entries(s.path || {}).map(([st, d]) => [st, regift(d)]));
+    return { ...s, maps, path, doors: s.doors?.map(regift) || null };
   }
 
   // Bản lưu để đi tiếp vào vô tận: thành hồi đầy máu, nhận thu nhập như mọi vòng
@@ -142,6 +150,7 @@ class Game extends Battle {
     if (this.def.t !== 'farm') this.streak = this.hp >= this.hp0 ? this.streak + 1 : 0;
     else if (this.hp < this.hp0) this.streak = 0;
     if (this.def.it > 2) this.gain('tool', 1);
+    this.doorGift();
     this.wave++;
     if (this.wave >= LAST && !this.endless) {
       this.phase = 'won';
@@ -158,11 +167,63 @@ class Game extends Battle {
     this.roll();
     if (this.st !== old) {
       this.stage();
+      if (!this.openDoors()) this.arrive();
+    } else {
+      // tơ của Nhện Chúa chỉ khóa ô trong vòng của nó
+      const webbed = this.webs.length;
       this.setMap();
-      this.fx.push({ t: 'world' });
       this.rehome();
+      if (this.webs.length > webbed) this.fx.push({ t: 'webs' });
     }
     this.enter();
+  }
+
+  // Tới bản đồ mới
+  arrive() {
+    this.setMap();
+    this.fx.push({ t: 'world' });
+    this.rehome();
+  }
+
+  // ---- ba cửa của chế độ vô tận
+  // Đầu mỗi giai đoạn vô tận thì mời chọn cửa. Trả về true nếu đang chờ chọn.
+  openDoors() {
+    if (this.doors) return true;
+    // bản lưu cũ đang ở giữa giai đoạn thì chờ giai đoạn sau
+    if (!this.endless || this.wave < LAST || (this.wave - LAST) % 7 || this.path[this.st]) return false;
+    const maps = this.maps.slice(0, this.st - 1);
+    const met = [this.st - 3, this.st - 2, this.st - 1].map(st => this.path[st]?.boss);
+    const bosses = Object.keys(DOOR_BOSSES).filter(k => !met.includes(k));
+    const draw = list => list.splice((Math.random() * list.length) | 0, 1)[0];
+    this.doors = DOORS.map(({ muts, gifts }, door) => {
+      const left = Object.keys(MUTS);
+      const map = World.nextMap(maps);
+      maps.push(map);
+      const mut = Array.from({ length: muts + (this.st > 7 ? 1 : 0) }, () => draw(left));
+      return { door, map, mut, boss: draw(bosses), gift: randomOf(gifts) };
+    });
+    return true;
+  }
+
+  enterDoor(i) {
+    const chosen = this.doors?.[i];
+    if (!chosen) return false;
+    const { map, ...rest } = chosen;
+    const { st } = this;
+    this.path[st] = rest;
+    this.maps = [...this.maps.slice(0, st - 1), map];
+    this.doors = null;
+    this.edef = {};
+    this.arrive();
+    return true;
+  }
+
+  // Quà của cửa, nhận khi vượt vòng trùm x-6
+  doorGift() {
+    const chosen = this.path[this.st];
+    if (!this.endless || !chosen || this.def.t !== 'boss') return;
+    this.reward(chosen.gift);
+    this.fx.push({ t: 'chest', door: chosen.door, gift: chosen.gift });
   }
 
   get streakGold() {

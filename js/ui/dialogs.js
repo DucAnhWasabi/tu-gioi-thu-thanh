@@ -91,6 +91,79 @@ function chooseAug(i) {
   commit();
 }
 
+// ---- vô tận: chọn một trong ba cửa
+function chooseDoor() {
+  const cards = game.doors.map(({ door, map, mut, boss, gift }, i) => {
+    const { name, color, desc } = DOORS[door];
+    const mutants = mut.map(q => `<li><b>${MUTS[q].name}</b> ${MUTS[q].desc}</li>`).join('');
+    const foe = FOES[boss];
+    return `<button data-d="${i}" style="--c:${color}">
+      <h3>${name}<small>${desc}</small></h3>
+      <span class="land"><canvas></canvas><small>${THEMES[map.th].land} · ${LAYOUTS[map.ly].name}</small></span>
+      <ul>${mutants}</ul>
+      <span class="boss">${img(URLS[boss])}<span><b>${foe.name}</b> ${foe.note}.</span></span>
+      <span class="prize"><b>Quà</b> ${giftSum(gift)}</span></button>`;
+  });
+  openModal(
+    `<h2>Giai đoạn ${game.st}: chọn cửa</h2><p>Mỗi cửa có bản đồ, biến dị và trùm riêng cho cả giai đoạn. Vượt trùm ở ${game.st}-6 thì nhận quà.</p><div id="doors">${cards.join('')}</div><button class="btn close" id="close">Xem đội hình trước</button>`,
+  );
+  $('doors')
+    .querySelectorAll('canvas')
+    .forEach((canvas, i) => {
+      const { map } = game.doors[i];
+      setTimeout(() => paintMap(canvas, map), 30 * (i + 1)); // mỗi bản đồ mất khoảng 0,2 giây, vẽ sau cho hộp thoại hiện ngay
+    });
+  onClick('doors', '[data-d]', el => {
+    if (!game.enterDoor(+el.dataset.d)) return;
+    selected = null;
+    closeModal();
+    sfx('go');
+    commit();
+  });
+  $('close').onclick = () => {
+    peek = true;
+    closeModal();
+    draw();
+  };
+}
+
+// Bản đồ thu nhỏ: nền thật, thành, và đường quái đi kẻ đậm cho dễ thấy
+function paintMap(canvas, map) {
+  const world = Object.assign(Object.create(Game.prototype), { maps: [map], wave: 0 });
+  world.setMap();
+  const ground = makeBg(world);
+  canvas.width = ground.width;
+  canvas.height = ground.height;
+  const g = canvas.getContext('2d');
+  const cell = T * FINE;
+  g.drawImage(ground, 0, 0);
+  for (const p of [...ground.tall].sort((a, b) => a.y - b.y))
+    g.drawImage(p.img, p.x * FINE, ((p.y + 1) * T - p.h) * FINE);
+  g.lineJoin = g.lineCap = 'round';
+  for (const [color, width] of [
+    ['#1c1020', 13],
+    ['#fff6d0', 7],
+  ])
+    for (const { seg } of world.paths) {
+      const at = (x, y) => [(x + 0.5) * cell, (y + 0.5) * cell];
+      const { ax, ay, dx, dy, l } = seg.at(-1);
+      const [tx, ty] = at(ax + dx * (l - 0.8), ay + dy * (l - 0.8));
+      g.strokeStyle = color;
+      g.lineWidth = width;
+      g.beginPath();
+      for (const s of seg) g.lineTo(...at(s.ax, s.ay));
+      g.lineTo(tx, ty);
+      g.moveTo(tx - dx * 16 + dy * 16, ty - dy * 16 + dx * 16);
+      g.lineTo(tx, ty);
+      g.lineTo(tx - dx * 16 - dy * 16, ty - dy * 16 - dx * 16);
+      g.stroke();
+    }
+  const [cx, cy] = world.castle;
+  const castle = SPR['c_' + map.th];
+  const left = Math.max(0, Math.min((cx + 0.5) * cell - castle.width / 2, canvas.width - castle.width));
+  g.drawImage(castle, left, (cy + 1) * cell - castle.height);
+}
+
 // ---- kết thúc ván
 function endDialog(won) {
   stats();
@@ -111,7 +184,7 @@ function endDialog(won) {
 }
 
 const ENDLESS_INVITE =
-  '<p>Chơi tiếp vô tận thì giữ nguyên đội hình, thành hồi đầy máu, quái mạnh dần và mỗi giai đoạn có một biến dị.</p><button class="btn go" id="more" style="width:100%">Chơi tiếp vô tận<small>Bắt đầu từ 5-1</small></button>';
+  '<p>Chơi tiếp vô tận thì giữ nguyên đội hình, thành hồi đầy máu, quái mạnh dần. Đầu mỗi giai đoạn bạn chọn một trong ba cửa, cuối giai đoạn gặp trùm mới.</p><button class="btn go" id="more" style="width:100%">Chơi tiếp vô tận<small>Bắt đầu từ 5-1</small></button>';
 const DEFEAT_TIP =
   '<p style="margin-top:10px">Thử giữ vàng để có lợi tức, đặt tướng đỡ đòn ở đoạn đường có nhiều tướng bắn tới, và dùng pháp sư khi gặp quái giáp dày.</p>';
 

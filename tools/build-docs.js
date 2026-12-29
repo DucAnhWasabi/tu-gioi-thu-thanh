@@ -49,7 +49,12 @@ const heroRow = ([id, h]) => {
 
 const foeRow = ([id, f]) => {
   const stats = `${f.hp} máu, tốc độ ${num(f.spd)}, giáp ${f.armor}, kháng phép ${f.mr}`;
-  const skill = f.boss ? link('kỹ năng trùm', SKILLS, id, 'const BOSS_SKILLS') : '';
+  // cơ chế của Nhờn Chúa nằm trong sim/battle.js
+  const skill = !f.boss
+    ? ''
+    : id === 'nhonchua'
+      ? link('kỹ năng trùm', 'js/sim/battle.js', 'splatter', 'class Battle')
+      : link('kỹ năng trùm', SKILLS, id, 'const BOSS_SKILLS');
   const cells = [
     `<img src="../assets/monsters/${id}.png" width="72">`,
     `**${f.name}**${f.boss ? ' (trùm)' : ''}<br>\`${id}\``,

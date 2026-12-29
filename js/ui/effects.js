@@ -179,13 +179,25 @@ const EFFECTS = {
   world() {
     const mutants = game.def.mut?.map(q => MUTS[q].name).join(', ');
     const news = game.endless
-      ? `Giai đoạn ${game.st}. Biến dị: ${mutants}`
+      ? `Giai đoạn ${game.st}, ${DOORS[game.path[game.st].door].name}. Biến dị: ${mutants}`
       : 'Bản đồ mới, đường đi đã đổi. Xếp lại đội nhé!';
     banner(game.theme.land, news);
   },
+  webs() {
+    banner('Tơ giăng khắp nơi', 'Nhện Chúa khóa 4 ô đẹp, tướng ở đó phải dời đi. Xếp lại đội nhé!');
+  },
+  egg(e, x, y) {
+    spark(x, y, 40, ['#ffe27a', '#ff9a2e', '#ff4d2e'], 70);
+    toast('Phượng Hoàng hóa trứng! Đập vỡ trong 6 giây');
+    sfx('boss');
+  },
+  chest(e) {
+    banner(`Quà ${DOORS[e.door].name}`, capital(giftSum(e.gift)));
+    sfx('star');
+  },
 };
 
-const REDRAW_AFTER = ['loot', 'looting', 'star', 'lvl', 'world']; // sự kiện làm đổi bảng điều khiển
+const REDRAW_AFTER = ['loot', 'looting', 'star', 'lvl', 'world', 'webs', 'chest']; // sự kiện làm đổi bảng điều khiển
 
 function playEffects() {
   const events = game.fx.splice(0);

@@ -214,6 +214,8 @@ const ROUNDS = [
 
 const LAST = ROUNDS.length;
 
+// Vô tận: máu quái cả chế độ, và mỗi giai đoạn tăng bao nhiêu lần
+const ENDLESS_HP = 1.05;
 const GROW = 1.5;
 
 const MUTS = {
@@ -232,6 +234,9 @@ const MUTS = {
   },
   cuong: { name: 'Khát máu', desc: 'quái đánh đau hơn 35%', f: e => ({ atk: e.atk * 1.35 }) },
   dong: { name: 'Đàn đông', desc: 'quái thường đông hơn 30%', f: () => ({}) },
+  don: { name: 'Dồn dập', desc: 'quái ra sát nhau hơn 40%', f: () => ({}) },
+  tinh: { name: 'Tinh nhuệ', desc: 'quái tinh nhuệ nhiều gấp rưỡi', f: () => ({}) },
+  vung: { name: 'Vững chãi', desc: 'choáng và làm chậm hết nhanh gấp đôi', f: () => ({ firm: 1 }) },
 };
 
 // Mẫu vòng: [loại, độ trâu ở giai đoạn 4, các mẫu quái để bốc]
@@ -313,27 +318,7 @@ const ENDLESS = [
       ],
     ],
   ],
-  [
-    'boss',
-    5.2,
-    [
-      [
-        ['robot', 8, 0.9],
-        ['rong', 1, 2],
-        ['anubis', 1, 1],
-      ],
-      [
-        ['xuong', 12, 0.6],
-        ['kraken', 1, 2],
-        ['vuaxuong', 1, 1],
-      ],
-      [
-        ['golem', 4, 1.2],
-        ['khach', 8, 0.7],
-        ['mecha', 1, 1],
-      ],
-    ],
-  ],
+  ['boss', 5.8], // quái và trùm lấy từ DOOR_BOSSES
   [
     'farm',
     4.6,

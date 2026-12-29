@@ -35,7 +35,7 @@ class World {
     return (this.edef[w] ??= this.endlessRound(w - LAST));
   }
 
-  // Vòng vô tận thứ n, luôn ra như nhau với cùng hạt giống eseed
+  // Vòng vô tận thứ n, theo cửa đã chọn cho giai đoạn đó; phần còn lại luôn ra như nhau với cùng hạt giống eseed
   endlessRound(n) {
     const i = n % 7;
     const st = 5 + ((n / 7) | 0);
@@ -45,21 +45,28 @@ class World {
     };
     const choose = (list, k) => list[(rnd(k) * list.length) | 0];
 
-    const mut = [choose(Object.keys(MUTS), 90)];
-    if (st > 7) {
-      const others = Object.keys(MUTS).filter(k => k !== mut[0]);
-      mut.push(choose(others, 91));
-    }
+    // bản lưu trước khi có ba cửa thì bốc theo hạt giống
+    const { door, mut, boss } = this.path[st] || {
+      door: 1,
+      mut: [choose(Object.keys(MUTS), 90)],
+      boss: choose(Object.keys(DOOR_BOSSES), 91),
+    };
     const [t, might, groups] = ENDLESS[i];
     const round = { r: `${st}-${i + 1}`, w: 'tuonglai', t, st, mut };
     if (t === 'market') return round;
 
     const crowd = 1 + Math.min(0.6, (st - 5) * 0.12) + (mut.includes('dong') ? 0.3 : 0);
-    round.m = might * GROW ** (st - 4);
-    round.g = choose(groups, i).map(([k, count, gap]) => {
-      if (FOES[k].boss) return [k, count + (st > 7 && t === 'boss' ? 1 : 0), gap];
-      return [k, Math.round(count * crowd), gap / crowd];
-    });
+    round.m = ENDLESS_HP * might * GROW ** (st - 4) * DOORS[door].hp;
+    const rush = crowd / (mut.includes('don') ? 0.6 : 1);
+    round.g = (t === 'boss' ? DOOR_BOSSES[boss] : choose(groups, i)).map(([k, count, gap]) =>
+      FOES[k].boss ? [k, count, gap] : [k, Math.round(count * crowd), gap / rush],
+    );
+    if (t === 'boss') {
+      const first = (rnd(92) * OLD_BOSSES.length) | 0;
+      for (let n = 0; n < (st > 10 ? 2 : st > 7 ? 1 : 0); n++)
+        round.g.push([OLD_BOSSES[(first + n) % OLD_BOSSES.length], 1, 2]);
+      round.g.push([boss, 1, 1]);
+    }
     if (t === 'farm') Object.assign(round, { l: 13, it: 8 });
     return round;
   }
@@ -131,7 +138,9 @@ class World {
     });
   }
 
+  // Đang chờ chọn cửa thì vẫn thấy bản đồ của giai đoạn trước
   get map() {
+    if (this.doors) return this.maps[this.st - 2];
     while (this.maps.length < this.st) this.maps.push(World.nextMap(this.maps));
     return this.maps[this.st - 1];
   }
@@ -163,6 +172,29 @@ class World {
       if (!this.road.has([x, cy - 1].join())) this.closed.add([x, cy - 1].join());
     this.blocks = this.scatter();
     for (const b of this.blocks) this.closed.add([b.x, b.y].join());
+    this.webs = this.def.g?.some(([k]) => k === 'nhenchua') ? this.bestCells(4) : [];
+    for (const c of this.webs) this.closed.add(c.join());
+  }
+
+  // n ô ngoài đường nhìn thấy nhiều đường nhất, cách nhau ít nhất 2 ô. Nhện Chúa giăng tơ khóa các ô này.
+  bestCells(n) {
+    const steps = this.paths.flatMap((p, lane) =>
+      Array.from({ length: Math.floor(p.len * 2) }, (_, i) => {
+        const at = { lane, d: i / 2 };
+        this.pos(at);
+        return at;
+      }),
+    );
+    const cells = [];
+    for (let y = 0; y < ROWS; y++)
+      for (let x = 0; x < COLS; x++)
+        if (!this.closed.has([x, y].join()))
+          cells.push({ x, y, seen: steps.filter(s => Math.hypot(s.x - x, s.y - y) <= 2.6).length });
+    cells.sort((a, b) => b.seen - a.seen);
+    const out = [];
+    for (const { x, y } of cells)
+      if (out.length < n && out.every(([a, b]) => Math.hypot(a - x, b - y) >= 2)) out.push([x, y]);
+    return out;
   }
 
   // Đường bắt đầu ngay trong bàn thì quái chui ra từ một cổng dịch chuyển

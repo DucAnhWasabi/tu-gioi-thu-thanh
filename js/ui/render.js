@@ -14,7 +14,7 @@ let clock = 0; // giây, chạy theo tốc độ chơi
 let shake = 0;
 let marketTime = 0;
 let background = null;
-let backgroundStage = '';
+let backgroundMap = null;
 
 const px = v => v * T + T / 2; // tọa độ ô -> điểm ảnh ở giữa ô
 
@@ -24,9 +24,9 @@ function rect(color, x, y, w, h) {
 }
 
 function render(dt) {
-  if (backgroundStage !== game.st) {
+  if (backgroundMap !== game.map) {
     background = makeBg(game);
-    backgroundStage = game.st;
+    backgroundMap = game.map;
     scatterMotes();
   }
   clock += dt;
@@ -46,6 +46,7 @@ function render(dt) {
   }
   for (const [x, y] of game.portals) drawPortal(px(x), px(y));
   if (game.phase === 'prep') drawFlow();
+  for (const [x, y] of game.webs) drawWeb(x * T, y * T);
   drawPlacement();
   drawEntities();
   if (!calm.matches) drawMotes(dt);
@@ -107,6 +108,20 @@ function drawPortal(x, y) {
       rect(r > 0.88 ? INK : r < 0.2 ? '#fff' : SWIRL[band], x + u, y + v, 1, 1);
     }
   if (!calm.matches && Math.random() < 0.15) spark(x, y, 1, ['#c9a6ff', '#7ff6ff'], 16, 0.7, 10);
+}
+
+// Tơ Nhện Chúa khóa một ô: tám sợi từ giữa ra và ba vòng tơ
+function drawWeb(x, y) {
+  rect('#1c102070', x + 1, y + 1, T - 2, T - 2);
+  const c = T / 2;
+  const spoke = i => [Math.cos((i / 8) * TURN), Math.sin((i / 8) * TURN)];
+  for (let i = 0; i < 8; i++) {
+    const [ax, ay] = spoke(i);
+    const [bx, by] = spoke(i + 1);
+    const plot = (px1, py1) => rect('#f0ecffd0', x + px1, y + py1, 1, 1);
+    stroke(c, c, c + ax * 11, c + ay * 11, plot);
+    for (const r of [4, 7, 10]) stroke(c + ax * r, c + ay * r, c + bx * r, c + by * r, plot);
+  }
 }
 
 // Lúc chuẩn bị: mũi tên chạy dọc đường cho biết quái đi từ đâu tới đâu
@@ -381,7 +396,11 @@ function drawFoe(f) {
   );
   const shadow = (width * 0.6) | 0;
   rect('#0004', Math.round(midX - shadow / 2), Math.round(midY) + 8, shadow, 3);
-  if (f.elite) drawEliteMark(redOf(f.k)[+flip], x, y, Math.round(midX));
+  if (f.elite) {
+    drawHalo(tintOf(f.k, '#ff3a3a')[+flip], x, y);
+    drawCrown(y, Math.round(midX));
+  }
+  if (f.shell) drawHalo(tintOf(f.k, DMG[f.shell].color)[+flip], x, y);
   drawFine(ctx, f.hit > 0.05 ? WHITE[f.k][+flip] : (flip ? FLIP : SPR)[f.k], x, y);
   if (f.loot) drawLootBag(Math.round(midX), y - 10 + Math.round(Math.sin(clock * 5)));
   if (f.slow > 0 || f.dotT > 0)
@@ -404,25 +423,28 @@ function drawFoe(f) {
   }
 }
 
-// Bóng đỏ của quái, vẽ lệch bốn phía thành viền tinh nhuệ
-const redSprites = {};
-function redOf(k) {
-  return (redSprites[k] ??= WHITE[k].map(white => {
+// Bóng một màu của quái, vẽ lệch bốn phía thành viền: đỏ là tinh nhuệ, cam hoặc tím là vỏ Ốc Pha Lê
+const tinted = {};
+function tintOf(k, color) {
+  return (tinted[k + color] ??= WHITE[k].map(white => {
     const canvas = mk(white.width, white.height);
     const c = canvas.getContext('2d');
     c.drawImage(white, 0, 0);
     c.globalCompositeOperation = 'source-in';
-    c.fillStyle = '#ff3a3a';
+    c.fillStyle = color;
     c.fillRect(0, 0, white.width, white.height);
     return canvas;
   }));
 }
 
-function drawEliteMark(red, x, y, midX) {
-  drawFine(ctx, red, x - 1, y);
-  drawFine(ctx, red, x + 1, y);
-  drawFine(ctx, red, x, y - 1);
-  drawFine(ctx, red, x, y + 1);
+function drawHalo(shadow, x, y) {
+  drawFine(ctx, shadow, x - 1, y);
+  drawFine(ctx, shadow, x + 1, y);
+  drawFine(ctx, shadow, x, y - 1);
+  drawFine(ctx, shadow, x, y + 1);
+}
+
+function drawCrown(y, midX) {
   rect('#ffd23e', midX - 3, y - 9, 7, 2);
   rect('#ffd23e', midX - 3, y - 11, 1, 2);
   rect('#ffd23e', midX, y - 12, 1, 3);

@@ -26,6 +26,27 @@ const giftText = ([type, v]) => {
   return `${v} ${GIFT[type][0]}`;
 };
 
+// Quà báo trước của cửa vô tận, món giống nhau gộp lại: '2 mảnh trang bị, 15 vàng'
+const GIFT_NAME = {
+  part: n => `${n} mảnh trang bị`,
+  full: n => `${n} trang bị hoàn chỉnh`,
+  emblem: n => `${n} ấn hệ`,
+  cost: (n, v) => `${n} tướng ${v} vàng`,
+  dup: (n, v) => `${n > 1 ? n + ' ' : ''}${DUP_NAME[v].toLowerCase()}`,
+  crest: n => `${n} ấn hệ mạnh nhất của đội kèm ${n} tướng hệ đó`,
+  star3: (n, v) => `${n} tướng ${v} vàng đã lên 3 sao`,
+};
+const giftSum = gifts => {
+  const count = {};
+  for (const g of gifts) count[g] = (count[g] || 0) + 1;
+  return Object.entries(count)
+    .map(([key, n]) => {
+      const [type, v] = key.split(',');
+      return GIFT_NAME[type]?.(n, +v) || giftText([type, type === 'item' ? v : +v]);
+    })
+    .join(', ');
+};
+
 const ROUND_NAME = {
   farm: 'Farm quái lấy tài nguyên',
   fight: 'Vòng đánh',
